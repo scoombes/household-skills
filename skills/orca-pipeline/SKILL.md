@@ -99,7 +99,24 @@ edge cases and extra machinery. It is not a reason to leave a UX residual just b
 - Never `pgrep -f` a pattern your own wait loop contains. No plain `git fetch/pull/push/ls-remote/clone`: wrap
   every git network command and every `gh` call in `agent-token run`.
 - Implementer and fix seats: follow test-standard.md, and include the log requirement for the repo's lane,
-  with the real path filled in:
+  with the real path filled in. For a PR in any repository whose proof table requires a `hous e2e run`
+  journey, also include this journey rule, which applies in either lane:
+  > ios-e2e journeys are separate from the repo's gate. Run one only when the PR's proof table requires it, by an
+  > explicit `hous e2e run <suite> --task <TICKET>` (never `hous ci`, never a GitHub workflow, never a hidden
+  > child of `hous test`). The refs are fetched from GitHub, so push first and pass the exact pushed head
+  > (`--e2e-ref <40-hex sha>` for an ios-e2e PR, likewise `--ios-ref` and `--api-ref`); the default is `main`.
+  > Report the run's `~/household/agent-work/ios-e2e/<run-id>/` path (`report.json`, `report.md`, safe
+  > `logs/` and `attachments/`) and its three resolved SHAs in worker_done and on the PR. Exit 0 means every
+  > selected method passed and cleanup completed; a nonzero exit or a skipped or missing method is incomplete
+  > evidence (exit 75: the simulator lock or load was busy and nothing started). The journey report is bound to
+  > the versions it names, whatever the PR's repository; only an ios-e2e PR also needs ios-e2e's full local
+  > gate. The repo's own gate (its CI run, or its full local gate) is always at the current head; a report for
+  > another head counts only with the complete historical-proof record
+  > ([repo-testing.md](reference/repo-testing.md), Historical targeted proof), and is rejected if any input
+  > changed or is uncertain. Never copy a raw result bundle or private state into the PR, and never delete a run
+  > folder (retention: [repo-testing.md](reference/repo-testing.md), Evidence capture and retention).
+
+  The log requirement for the repo's lane:
   > Repos with a pull-request workflow (household-api, -infra, -ios, -web). Before worker_done: `git fetch`
   > and rebase onto the tip of `origin/main`, push the draft PR through the App, then run
   > `hous pr wait <n> --task <id> --ci-only --timeout 3600`. Exit 1 with a `failing job:` line (red):
@@ -131,19 +148,6 @@ edge cases and extra machinery. It is not a reason to leave a UX residual just b
   > same header by hand. Post one line per suite on the PR: sha, test count, pass/fail, exit code. Report the
   > log folder path in worker_done. Never keep private state in a log; evidence that cannot be made safe is
   > incomplete.
-  >
-  > ios-e2e journeys are separate from that gate. Run one only when the PR's proof table requires it, by an
-  > explicit `hous e2e run <suite> --task <TICKET>` (never `hous ci`, never a GitHub workflow, never a hidden
-  > child of `hous test`). The refs are fetched from GitHub, so push first and pass the exact pushed head
-  > (`--e2e-ref <40-hex sha>` for an ios-e2e PR, likewise `--ios-ref` and `--api-ref`); the default is `main`.
-  > Report the run's `~/household/agent-work/ios-e2e/<run-id>/` path (`report.json`, `report.md`, safe
-  > `logs/` and `attachments/`) and its three resolved SHAs in worker_done and on the PR. Exit 0 means every
-  > selected method passed and cleanup completed; a nonzero exit or a skipped or missing method is incomplete
-  > evidence (exit 75: the simulator lock or load was busy and nothing started). The full local gate is always
-  > at the current head; a report for another head counts only with the complete historical-proof record
-  > ([repo-testing.md](reference/repo-testing.md), Historical targeted proof), and is rejected if any input
-  > changed or is uncertain. Never copy a raw result bundle or private state into the PR, and never delete a run
-  > folder (retention: [repo-testing.md](reference/repo-testing.md), Evidence capture and retention).
 
   Include these two paragraphs verbatim:
   > Keep working until everything the task asks for is done, and only stop to ask when you can't go on
