@@ -52,6 +52,19 @@ Reviewers do not dig through PR history for any of this.
   or extended UI/live scenario. That is not permission to redesign an approved plan.
 
 ## Evidence: logs
+Journeys, in either lane: a PR in any repository whose proof table requires a `hous e2e run` journey also
+names each required explicit `hous e2e run <suite>` run, besides the repo's own gate logs below. Each run's
+folder `~/household/agent-work/ios-e2e/<run-id>/` holds `report.json`/`report.md` with the three resolved
+SHAs, not a gate log. Reviewers check that each report names the head under review, or, if it names another
+head, that the PR carries the complete historical-proof record for it (unchanged e2e/ios/api/tools SHAs
+relevant to the journey, manifest and toolchain; [repo-testing.md](repo-testing.md#historical-targeted-proof));
+the repo's own gate (its CI run or full local gate) is still at the current head either way. Only an ios-e2e
+PR needs ios-e2e's full local gate; a PR in another repository needs its own gate plus the version-bound report. They also
+check that each run's exit code was `0` (every selected method passed, none skipped, cleanup completed) and
+that its report holds no private state; they never run a journey themselves. A missing, failed or unsafe
+report, or an other-head report without that complete record or with any input changed or uncertain, is
+CHANGES_NEEDED.
+
 1. Repos with a PR workflow (household-api, -infra, -ios, -web): the implementer and fix seats save the GitHub CI run's logs for the head with
    `hous pr logs` into `~/household/agent-work/<TICKET>/logs/<40-hex sha>/`, one file per job, each starting
    with `command:`, `commit:`, `exit code:` (the job's GitHub conclusion), `start:`/`end:`, the run and job
@@ -64,15 +77,6 @@ Reviewers do not dig through PR history for any of this.
    `~/household/agent-work/<TICKET>/logs/<40-hex sha>/<suite>.log`, a fixed path every seat can reach (seats'
    own scratchpads are private). Each log starts with the command, sha, exit code (the command's exit code)
    and start/end time. They post one line per suite on the PR: sha, test count, pass/fail, exit code.
-   Any PR whose proof table requires a `hous e2e run` journey (ios-e2e or another repo) also names the explicit `hous e2e run <suite>` run: its
-   folder `~/household/agent-work/ios-e2e/<run-id>/` holds `report.json`/`report.md` with the three resolved
-   SHAs, not a gate log. Reviewers check that the report names the head under review, or, if it names another
-   head, that the PR carries the complete historical-proof record for it (unchanged e2e/ios/api/tools SHAs
-   relevant to the journey, manifest and toolchain; [repo-testing.md](repo-testing.md#historical-targeted-proof));
-   the full local gate (`hous test`) is still at the current head either way. They also check that its exit
-   code was `0` (every selected method passed, none skipped, cleanup completed) and that it holds no private
-   state; they never run a journey themselves. A missing, failed or unsafe report, or an other-head report
-   without that complete record or with any input changed or uncertain, is CHANGES_NEEDED.
 3. Reviewers treat the logs as proof. Common to both kinds: a log whose `commit:` differs from the head, or a
    log without the runner's summary where the job or suite runs a test runner, = CHANGES_NEEDED. The success
    rule differs by kind, because the header line means a different thing in each:
