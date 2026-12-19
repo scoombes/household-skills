@@ -179,7 +179,7 @@ One Run, all Tasks created upfront with deps, one shared worktree unless files c
 1. **Investigate** (Claude). Live repro with real evidence before discussing fixes. Open every screenshot;
    measure frames; characterize triggers. Output `investigation.md`: root cause (file:line), mechanism,
    constraints any fix must respect.
-2. **Plan.** Launch a PC (roles.md, Planning). It runs author `gpt-6-astra` (explicit effort, high unless the
+2. **Plan.** Launch a PC (roles.md, Planning). It runs author `gpt-6.3-astra` (explicit effort, high unless the
    coordinator says otherwise) and a single reviewer Claude `opus` (high) until approved, gets Sean's answers
    to all open questions first (in `night-mode`, use the marked EC answers and routing in roles.md), and hands back the final `plan.md`: TDD-ordered tasks, acceptance criteria,
    the risk-to-layer table and counts ([test-standard.md](reference/test-standard.md) item 1,
@@ -194,7 +194,7 @@ One Run, all Tasks created upfront with deps, one shared worktree unless files c
 4. **Baseline check** (separate seat). Independently verify every "pre-existing" or "unrelated" failure
    claim against main. A real failure on main is fixed or escalated, never waved through.
 5. **PR panel.** Follow [reference/panel-coordinator.md](reference/panel-coordinator.md). Fresh Claude (`opus`,
-   high) + fresh Codex (`gpt-6.1-sol`, high/xhigh) reviewer, every round; max 3 rounds per cycle; `night-mode` alone permits its one astra
+   high) + fresh Codex (`gpt-6.2-sol`, high/xhigh) reviewer, every round; max 3 rounds per cycle; `night-mode` alone permits its one astra
    analysis and second cycle, then parks the PR.
    A required fix round addresses all retained findings from both reviewers, including non-blocking
    items. Collect remaining non-blocking review follow-ups only after both reviewers APPROVE; they
@@ -260,9 +260,9 @@ State each seat's model+effort in the kickoff status.
 
 | Tier | Claude | Codex |
 |---|---|---|
-| Frontier (`gpt-6-astra` is the plan author; otherwise Sean's opt-in is required (`night-mode` opts in only for its astra analysis seat)) | `fable` (claude-fable-5-1) | `gpt-6-astra` |
-| Heavy (automated ceiling) | `opus` (claude-opus-5-5) | `gpt-6.1-sol` high/xhigh |
-| Balanced | `sonnet` (claude-sonnet-5-5) | `gpt-6.1-sol` low/medium (fallback `gpt-5.6-terra`) |
+| Frontier (`gpt-6.3-astra` is the plan author; otherwise Sean's opt-in is required (`night-mode` opts in only for its astra analysis seat)) | `fable` (claude-fable-5-2) | `gpt-6.3-astra` |
+| Heavy (automated ceiling) | `opus` (claude-opus-5-5) | `gpt-6.2-sol` high/xhigh |
+| Balanced | `sonnet` (claude-sonnet-5-5) | `gpt-6.2-sol` low/medium (fallback `gpt-6.1-terra`) |
 | Fast | `haiku` (claude-haiku-5-5; not launchable as a seat, see above) | `gpt-6-luna` |
 
 Claude effort (per Anthropic's Opus 5.5 / Sonnet 5.5 guidance):
@@ -275,7 +275,7 @@ Claude effort (per Anthropic's Opus 5.5 / Sonnet 5.5 guidance):
 - `sonnet`: `medium` for well-specified tasks; `high` for harder or longer ones.
 
 Assignment:
-- PR panel reviewers, every round: `opus` (high) + `gpt-6.1-sol` (high/xhigh), regardless of diff size.
+- PR panel reviewers, every round: `opus` (high) + `gpt-6.2-sol` (high/xhigh), regardless of diff size.
 - Implementer: `sonnet` (`medium`) when the plan contains the complete code or the fix is single-file
   mechanical; `sonnet` (`high`) for multi-file/integration/debugging or prose specs; `opus` for design judgment.
 - Single (non-panel) reviewers: at least balanced tier; scale to diff risk.
@@ -283,7 +283,7 @@ Assignment:
   (`opus` high) use a fresh seat, never higher effort or frontier. Codex seats may raise effort. The `night-mode` astra
   seat analyses; a normal fix seat implements.
 - Prefer fewer turns over cheaper tokens: cheap models often take 2-3x the turns on multi-step work.
-- Codex: `gpt-6.1-sol` defaults to LOW effort, so always pass it. Efforts: low, medium, high, xhigh, max,
+- Codex: `gpt-6.2-sol` defaults to LOW effort, so always pass it. Efforts: low, medium, high, xhigh, max,
   ultra (luna tops at max). Never use hidden slugs (`gpt-reserve`, `codex-auto-review`). If the lineup
   looks stale, re-check `~/.codex/models_cache.json`.
 

@@ -58,7 +58,7 @@ it never hands back partial work as done.
 | Plan author | `plan.md` as above, revised until the reviewer approves. |
 | Plan reviewer | One verdict per round: APPROVE or CHANGES_NEEDED, findings in the panel finding format. Checks design and fidelity: each risk's layer, real caller, UI/live justification and counts. |
 | Implementer | Draft PR on a branch rebased onto the tip of `origin/main`; for an actual defect, red-then-green commits; the lane's full-gate logs for the final head (GitHub CI with its `hous pr logs` folder; translations, site, housetools and ios-e2e: the local full-gate logs, repo-testing.md; any PR whose proof table requires a `hous e2e run` also the report of each such run); a report with the relevant red/green evidence, protected-rule proof and selective controls (never a quota), required-selector outcomes and any declared deviations. |
-| Astra analysis | Launched by the SC only after the first three-round cycle still blocks in `night-mode`, fresh Codex `gpt-6-astra`, high effort. Returns `astra-analysis.md` in the work dir: recurring causes linked to findings, proposed approach, and whether it changes the approved design. No repo edits or fixes. The SC sends design changes through a PC, otherwise to a fresh normal fix seat; both paths return to the panel. |
+| Astra analysis | Launched by the SC only after the first three-round cycle still blocks in `night-mode`, fresh Codex `gpt-6.3-astra`, high effort. Returns `astra-analysis.md` in the work dir: recurring causes linked to findings, proposed approach, and whether it changes the approved design. No repo edits or fixes. The SC sends design changes through a PC, otherwise to a fresh normal fix seat; both paths return to the panel. |
 | Fix | Commits mapped to the findings they close (posted on the PR); the branch rebased onto the tip of `origin/main` and pushed; the lane's full-gate logs for the new head (as for the implementer); proof only for the changed risk or demonstrated gap, with its red/green or control evidence. |
 | Baseline check | Per claimed pre-existing failure: reproduced on main or not, with command and output. |
 | Panel reviewer | Exactly one verdict comment on the PR (panel-review.md). |
@@ -66,7 +66,7 @@ it never hands back partial work as done.
 
 ## Planning always goes through a PC
 All planning (the epic plan, or a story's plan refresh after a drift-check, minor or major) is done
-by a PC, never by an EC or SC. The PC runs the plan author `gpt-6-astra` (explicit effort, high unless the
+by a PC, never by an EC or SC. The PC runs the plan author `gpt-6.3-astra` (explicit effort, high unless the
 coordinator says otherwise) and a single plan reviewer (`opus`, high) until the reviewer approves.
 
 Questions: the PC collects every question raised by the author, the reviewer or itself into one
