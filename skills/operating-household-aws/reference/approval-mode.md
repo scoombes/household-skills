@@ -80,6 +80,14 @@ exit 2, and prints the launch form).
 ## Sitting readiness
 Every sitting (AWS, phone or purchase) meets this before its sheet is called ready. Read it when planning, when reviewing the sheet, and before downtime or a phone row.
 
+### Checks before booking
+Before asking Sean to book a sitting:
+1. Check every test account and fixture live for the exact state each step needs, not only that it signs in.
+2. Rehearse the steps on the same app code he will use, with accounts in the same state.
+3. Have a reviewer compare those results with each Sean step.
+
+Any check that needs neither Sean nor the phone is run before booking, never at the opening. AWS reads need Sean's sign-in and OK (SKILL.md rules 1 and 2), so a check that depends on one uses an earlier short sign-in with its own read OK, or stays at the opening. A re-read at the opening for drift is still fine. Anything only the real phone can prove is named to Sean before booking.
+
 ### Rehearsal before downtime
 Before downtime, dry-run every data tool without writes on an authorized read-only copy of the real export shape. Without one, use an opening read under the sitting OK; the post-drain export remains authoritative. Record shape counts and verdicts, never rows. Rehearse each device row's exact screens and entry route at pinned versions. Device-only gaps stay PENDING until authorized guarded preparation passes, before the dependent action. A row whose route is still unproven at the pinned versions comes after every row it could block, or is marked a non-blocking branch whose failure does not end the rows after it (HOUS-662 sitting attempt 2: the unproven reinstall Restore tap came before renewal and cancel, and its failure lost both).
 
@@ -256,7 +264,7 @@ Sitting progress:
 The SC that owns the sitting puts every picker below to Sean itself, in its own tab, and no one else shows or relays one; its seats ask the SC (SKILL.md rule 11).
 1. **Prepare (no AWS).** PRs merged; `hous ci` green; `hous lambda check` for Lambda code; the `build-templates` run for the commit has finished
    (its artifact is `cdk-out-<sha>`); every changed stack has its `expected-changes/<env>/<Stack>.json` from the merged PR; the run sheet meets [Sitting readiness](#sitting-readiness) and is reviewed.
-   When the sitting's proof uses synthetic accounts, each of them signs in on staging now (one HTTPS sign-in per account, synthetic data, no OK needed) before Sean is asked to sign in,
+   When the sitting's proof uses synthetic accounts, each of them signs in on staging now (one HTTPS sign-in per account, synthetic data, no OK needed), as part of the [Checks before booking](#checks-before-booking),
    and again after any database schema or data change, restore or marker change; the accounts file existing proves nothing.
    Add or replace an agent-owned tester row only with `hous testers set --role <role> --email <address> [--replace <fingerprint>] [--clipboard]` (never by editing the private list, and a person's row is never edited; give Sean the password with `--clipboard`, never in chat). Space `hous testers rotate`'s own sign-ins as it does (60 s for a person's tester, 30 s for an agent-owned one, at least Retry-After after a 429, three attempts at most); a driver outside hous keeps trap 37's spacing.
    A sitting row that offers a deploy button (the fallback route) names the role its workflow assumes; identify that role offline here.
