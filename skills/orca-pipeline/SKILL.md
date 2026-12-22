@@ -261,16 +261,22 @@ State each seat's model+effort in the kickoff status.
 | Tier | Claude | Codex |
 |---|---|---|
 | Frontier (`gpt-6.3-astra` is the plan author; otherwise Sean's opt-in is required (`night-mode` opts in only for its astra analysis seat)) | `fable` (claude-fable-5-2) | `gpt-6.3-astra` |
-| Heavy (automated ceiling) | `opus` (claude-opus-5-5) | `gpt-6.2-sol` high/xhigh |
-| Balanced | `sonnet` (claude-sonnet-5-5) | `gpt-6.2-sol` low/medium (fallback `gpt-6.1-terra`) |
+| Heavy (automated ceiling) | `opus` (claude-opus-5-6) | `gpt-6.2-sol` high/xhigh |
+| Balanced | `sonnet` (claude-sonnet-5-6) | `gpt-6.2-sol` low/medium (fallback `gpt-6.1-terra`) |
 | Fast | `haiku` (claude-haiku-5-5; not launchable as a seat, see above) | `gpt-6-luna` |
 
-Claude effort (per Anthropic's Opus 5.5 / Sonnet 5.5 guidance):
+Model IDs per Anthropic's [model configuration](https://code.claude.com/docs/en/model-config): the Anthropic API
+aliases `opus` and `sonnet` resolve to `claude-opus-5-6` and `claude-sonnet-5-6`, which need Claude Code 2.1.354 or
+later; `haiku` (5.5) and `fable` (5.2) are unchanged. An alias override (for example an `ANTHROPIC_DEFAULT_*_MODEL`
+environment variable or a pinned `--model` ID) can make an alias resolve differently, so confirm the applied
+model as above.
+
+Claude effort (HouseHold policy):
 - Never above `high` for Claude seats. At `xhigh`/`max` Sonnet starts its own review rounds and extra
-  fixes, which is the over-engineering this pipeline pushes back on; Opus 5.5 thinks much longer per
+  fixes, which is the over-engineering this pipeline pushes back on; Opus thinks much longer per
   turn there for gains only worth paying for when measured.
 - Never `low` for implementer or fix seats: Sonnet at `low` can skip verifying its change.
-- `opus`: `medium` by default (Opus 5.5 at medium matches Opus 5 at high); `high` for panel reviewers,
+- `opus`: `medium` by default; `high` for panel reviewers,
   investigators and hard or long implementation.
 - `sonnet`: `medium` for well-specified tasks; `high` for harder or longer ones.
 
