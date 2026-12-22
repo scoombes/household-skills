@@ -266,10 +266,14 @@ State each seat's model+effort in the kickoff status.
 | Fast | `haiku` (claude-haiku-5-5; not launchable as a seat, see above) | `gpt-6-luna` |
 
 Model IDs per Anthropic's [model configuration](https://code.claude.com/docs/en/model-config): the Anthropic API
-aliases `opus` and `sonnet` resolve to `claude-opus-5-6` and `claude-sonnet-5-6`, which need Claude Code 2.1.354 or
-later; `haiku` (5.5) and `fable` (5.2) are unchanged. An alias override (for example an `ANTHROPIC_DEFAULT_*_MODEL`
-environment variable or a pinned `--model` ID) can make an alias resolve differently, so confirm the applied
-model as above.
+aliases `opus` and `sonnet` resolve to `claude-opus-5-6` and `claude-sonnet-5-6` on Claude Code 2.1.354 or later;
+`haiku` (5.5) and `fable` (5.2) are unchanged. A seat's requested alias is not its resolved ID:
+- Run `claude --version` before relying on 5.6. Older builds resolve the same alias to 5.5.
+- `ANTHROPIC_DEFAULT_OPUS_MODEL`, `ANTHROPIC_DEFAULT_SONNET_MODEL` and the other `ANTHROPIC_DEFAULT_*_MODEL`
+  variables remap what an alias resolves to. A full model ID (`--model claude-sonnet-5-5`) bypasses aliases.
+- When the seat's `worker_done` carries `workerSettings.runtime.model`, treat that as the resolved ID and compare
+  it with the configured alias; a mismatch (for example configured `sonnet`, runtime `claude-sonnet-5-5`) means
+  the alias did not resolve to the table's ID.
 
 Claude effort (HouseHold policy):
 - Never above `high` for Claude seats. At `xhigh`/`max` Sonnet starts its own review rounds and extra
