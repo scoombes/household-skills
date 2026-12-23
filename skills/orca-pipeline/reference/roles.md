@@ -90,7 +90,8 @@ The supervisor acts: the EC for its SCs and PCs, the SC for its PCs, Sean for th
       pending; next step.
    2. Check the handover against reality (git log, the PR, `hous worker status`, the ledger). Fill
       gaps by reading, not by asking it to keep working.
-   3. Release it and close its terminal. Its seats keep running; the new coordinator adopts them.
+   3. Confirm in `worker-list` that its seats are kept open, then `worker-stop --dispatch <id>`: stopping it
+      also stops any helper that is not. Then `worker-release`. The new coordinator adopts its seats.
    4. Launch a fresh coordinator with the handover, the original brief, and this line: "Your
       predecessor was replaced for doing seat work; treat everything it did itself as unreviewed."
    5. Tell Sean who was replaced, why, and where the handover is.

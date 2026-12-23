@@ -19,7 +19,8 @@ Who it is for:
 the flags are in `~/household/housetools/docs/commands.md`:
 - Mail and seat state (coordinators): `hous worker check` (only when a wake names a `check` command, never
   with `--wait`; your mail, nothing trimmed;
-  exit 0 message, 3 none or timeout, 1 error, 74 reader stalled or closed early; without `--peek` it takes
+  exit 0 message, 3 none or timeout, 1 error, 2 bad call, 75 another check is running and nothing was
+  taken, 74 reader stalled or closed early; without `--peek` it takes
   the mail, so read it directly, never through `head`), `hous worker wait --seats <path>` (seat state, never
   mail).
 - Waiting for CI (seats and coordinators): `hous pr wait` (bound to the pushed head: `--head <sha>` or the

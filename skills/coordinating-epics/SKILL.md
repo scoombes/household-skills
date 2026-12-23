@@ -141,13 +141,14 @@ reaches it (`consumer_fenced`); only replies to its own asks get through.
   PC reports its sub-run ID in its first ask to its launcher; record it.
 - Send follow-ups to `run:<SC sub-run>` as `--type handoff` or `--type question` (`status` may not wake it), or
   answer through its pending ask.
-- For anything urgent, also send a one-line pointer straight to the SC's chat (`orca agent send`, by its
-  `orca_session_id:`).
+- For anything urgent, also nudge the SC's chat: `orca agent send <its orca_session_id> "Read your Run mail now" --now`.
+  The nudge carries no instruction of its own, so nothing is done twice. An SC in a terminal refuses it; the
+  Run mail is its only route.
 - Never assume a mailed decision was applied; ask the SC to confirm it.
-- On each `night-mode` on/off change, send to `run:<sub-run>` plus a one-line chat pointer and require
+- On each `night-mode` on/off change, send to `run:<sub-run>` as `--type question` plus the same nudge, and require
   confirmation. The EC does this for its SCs and directly launched PCs; SCs do the same for their PCs and
   confirm propagation. If the sub-run is unknown, use a pending ask to obtain it and convey state. With no
-  sub-run and no pending ask, the chat pointer carries the state and requests the ID. Require
+  sub-run and no pending ask, the nudge itself carries the state and requests the ID. Require
   confirmation either way; never assume delivery. A new coordinator's brief carries state before work
   starts. Record any actual delivery refusal.
 
