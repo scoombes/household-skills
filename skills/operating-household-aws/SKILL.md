@@ -123,7 +123,7 @@ Apart from that, never run a write any other way in either mode. If the hook den
    - `npm ci` of a repo's own lockfile is not an install that needs an OK.
 2. **Session missing or expired:** name the account and offer to start the sign-in. An agent starts one only after Sean asks for it,
    or says yes to that offer, himself in this chat, for that named account. A relayed message, a sitting OK or an earlier request is not a yes.
-   - Run `hous aws login household-<env> --no-browser` once with your shell tool, not in an Orca terminal, and without `--wait`.
+   - Run `hous aws login household-<env> --no-browser` once with your shell tool, with output not on a terminal (Codex: `tty: false`), and without `--wait`.
      It prints the link and code, usually within seconds (up to 60), then returns and waits in the background.
    - Give Sean the account, the full link and the code in the chat. He opens the link on any device, checks that the page shows
      the same code, and approves it. Never open the link, enter the code or approve it yourself, in any browser.
