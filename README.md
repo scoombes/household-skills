@@ -12,6 +12,7 @@ This repository is the source of truth for four HouseHold skills and their eleve
 | [Orca Pipeline](skills/orca-pipeline/SKILL.md) | HouseHold's per-story development and review workflow. | [Role responsibilities](skills/orca-pipeline/reference/roles.md), [panel review](skills/orca-pipeline/reference/panel-review.md), [panel coordinator rules](skills/orca-pipeline/reference/panel-coordinator.md), [test standard](skills/orca-pipeline/reference/test-standard.md), and [repo testing](skills/orca-pipeline/reference/repo-testing.md). |
 | [Coordinating Epics](skills/coordinating-epics/SKILL.md) | HouseHold's coordination of work across multiple stories. | Shares the pipeline's [role responsibilities](skills/orca-pipeline/reference/roles.md). |
 | [Night Mode](skills/night-mode/SKILL.md) | Coordinator overlay while Sean is away; preserves review, role and merge gates. | Shares the pipeline's [role responsibilities](skills/orca-pipeline/reference/roles.md) and [panel coordinator rules](skills/orca-pipeline/reference/panel-coordinator.md). |
+| [What Needs Me](skills/what-needs-me/SKILL.md) | One short list of what is waiting on Sean, from any device. | Read-only [collector script](skills/what-needs-me/collect.py). |
 
 The `orca-cli`, `orchestration`, and `computer-use` skills belong to Orca IDE and remain external dependencies. Other references to `household-infra` and `housetools` remain in those repositories.
 

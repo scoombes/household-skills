@@ -9,6 +9,8 @@ description: Gives Sean one short list of everything waiting on him across House
    chat that Sean uses or that coordinates work, the ones still working, and the open pull requests that are not drafts.
 2. Read each message and keep only what is waiting on **Sean**. Leave out finished work, chats waiting on another agent, and
    anything that says nothing is needed. A chat marked `waiting` is not proof: the message decides.
+   Where the script says a message was cut short, read that chat (`orca agent read <id> --limit 20`) before leaving it out. For one marked
+   `OLD`, include it only if the question still matters, and say how old it is.
 3. Check that an item is still open before listing it. If two chats mention the same thing, list it once and trust the newer one. A pull
    request needs Sean only when a chat or the pull request says his approval is what is missing; if you can't tell, say so.
 4. Reply in this shape, most urgent first (what blocks other work, then the quickest):

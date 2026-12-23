@@ -6,16 +6,26 @@ from pathlib import Path
 HOME = Path.home()
 ORCA = HOME / "Library/Application Support/orca"
 TOKEN = HOME / "household/household-infra/tools/agent-token/agent-token"
-APP_REPOS = ["household-api", "household-infra", "household-web", "household-ios", "household-site", "household-translations"]
+APP_REPOS = ["household-api", "household-infra", "household-web", "household-ios", "household-site", "household-translations", "ios-e2e"]
 OWN_LOGIN_REPOS = ["housetools", "household-skills"]  # the only repos where agents may use Sean's gh login
-RECENT_DAYS = 7
+OLD_DAYS = 7  # older chats are still listed, last: an unanswered question does not expire
 
 
 def run(cmd, timeout=45):
-    p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        p.terminate()  # not kill: agent-token revokes its token on the way out
+        try:
+            p.communicate(timeout=15)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.communicate()
+        raise RuntimeError(f"timed out after {timeout} s")
     if p.returncode:
-        raise RuntimeError((p.stderr or p.stdout).strip()[-200:])
-    return p.stdout
+        raise RuntimeError((err or out).strip()[-200:])
+    return out
 
 
 def ago(ms):
@@ -24,14 +34,13 @@ def ago(ms):
 
 
 def typed_by_sean():
-    """Chats Sean typed in recently, with the time of the last message."""
+    """Chats Sean typed in, with the time of the last message."""
     db = sqlite3.connect("file:" + str(ORCA / "agent-session-domain.db").replace(" ", "%20") + "?mode=ro", uri=True, timeout=2)
     try:
         return dict(db.execute(
-            "select session_id, max(submitted_at) from journal_submission_attempts where submitted_at > ? and ("
+            "select session_id, max(submitted_at) from journal_submission_attempts where ("
             "json_extract(admission_body_json,'$.typedBy.by')='device' or (json_extract(admission_body_json,'$.typedBy.by')='host' "
-            "and json_extract(payload_json,'$.source.kind')='user')) group by session_id",
-            ((time.time() - RECENT_DAYS * 86400) * 1000,)))
+            "and json_extract(payload_json,'$.source.kind')='user')) group by session_id"))
     finally:
         db.close()
 
@@ -50,17 +59,24 @@ def last_message(a):
     try:
         rows = json.loads(run(["orca", "agent", "read", a["orcaSessionId"], "--limit", "12", "--json"]))["result"]
         rows = next(v for v in rows.values() if isinstance(v, list))
+        cut = any(x.get("shortened") or x.get("limited") or x.get("truncated") for x in rows if x.get("role") == "assistant")
         texts = [x.get("text") or x.get("content") for x in rows if (x.get("role") or x.get("type")) == "assistant"]
         texts = [t for t in texts if isinstance(t, str) and t.strip()]
-        return texts[-1].strip()
+        return texts[-1].strip() + ("\n[cut short: read this chat before relying on it]" if cut else "")
     except Exception:
         return (a.get("lastAssistantMessage") or "(no message)").strip() + "\n[cut short: read this chat before relying on it]"
 
 
 def chats():
     mine, leads, me = typed_by_sean(), coordinators(), os.environ.get("ORCA_AGENT_SESSION_ID")
-    out, working = [], []
-    for w in json.loads(run(["orca", "worktree", "ps", "--json"]))["result"]["worktrees"]:
+    out, working, gaps = [], [], []
+    listing = json.loads(run(["orca", "worktree", "ps", "--limit", "1000", "--json"]))["result"]
+    if listing.get("truncated"):
+        gaps.append("some workspaces: Orca cut its list short")
+    omitted = (listing.get("hostScope") or {}).get("omittedHostIds")
+    if omitted:
+        gaps.append(f"workspaces on other computers: {', '.join(omitted)}")
+    for w in listing["worktrees"]:
         for a in w["agents"]:
             sid = a.get("orcaSessionId")
             if not sid or sid == me:
@@ -70,13 +86,13 @@ def chats():
             if state == "working":
                 if sid in mine or sid in leads:
                     working.append(f"{w['displayName']} / {name}")
-            elif sid in mine or (sid in leads and time.time() * 1000 - a["stateStartedAt"] < RECENT_DAYS * 864e5) or (state != "done" and not a.get("parentPaneKey")):
+            elif sid in mine or sid in leads or (state != "done" and not a.get("parentPaneKey")):
                 out.append((state == "done", -a["stateStartedAt"], w["displayName"], name, state, a, mine.get(sid)))
     out.sort(key=lambda x: x[:2])
     with cf.ThreadPoolExecutor(6) as pool:
         for row, text in zip(out, pool.map(last_message, [x[5] for x in out])):
             row[5]["lastAssistantMessage"] = text
-    return out, working
+    return out, working, gaps
 
 
 def prs(repo, folder):
@@ -94,7 +110,8 @@ def main():
         chat_job = pool.submit(chats)
         jobs = {r: pool.submit(prs, r, folder) for r in APP_REPOS + OWN_LOGIN_REPOS}
         try:
-            stopped, working = chat_job.result()
+            stopped, working, gaps = chat_job.result()
+            failed += gaps
         except Exception as e:
             stopped, working = [], []
             failed.append(f"chats ({e})")
@@ -104,11 +121,11 @@ def main():
                 found += job.result()
             except Exception as e:
                 failed.append(f"pull requests of {repo} ({str(e)[-120:]})")
-    print(f"# STOPPED CHATS ({len(stopped)}): waiting ones first, then Sean's own chats and coordinators from the last {RECENT_DAYS} days")
+    print(f"# STOPPED CHATS ({len(stopped)}): waiting ones first, then Sean's own chats and coordinators, newest first")
     for _, _, space, name, state, a, typed in stopped:
-        print(f"\n## {space} / {name}\nstate={state}, stopped {ago(a['stateStartedAt'])}, Sean last typed {ago(typed) if typed else 'never'}, id={a.get('orcaSessionId')}")
-        text = (a.get("lastAssistantMessage") or "(no message)").strip()
-        print(text if len(text) <= 1800 else text[:900] + "\n[...]\n" + text[-900:])
+        old = " OLD" if time.time() * 1000 - a["stateStartedAt"] > OLD_DAYS * 864e5 else ""
+        print(f"\n## {space} / {name}\nstate={state}{old}, stopped {ago(a['stateStartedAt'])}, Sean last typed {ago(typed) if typed else 'never'}, id={a.get('orcaSessionId')}")
+        print(a["lastAssistantMessage"])
         if a.get("interactivePrompt"):
             print("OPEN QUESTION:", json.dumps(a["interactivePrompt"])[:1500])
     print("\n# STILL WORKING (Sean's chats and coordinators)\n" + ("\n".join(working) or "none"))
