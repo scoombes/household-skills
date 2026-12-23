@@ -128,9 +128,9 @@ Every SC gets its own Orca workspace, never the EC's (`--worktree current` from 
   `orca worktree create --name hous-xxx --repo name:<repo> --base-branch main --no-parent --setup skip --json`,
   then `orca reference add HOUS-xxx --worktree path:<worktree path>` (the SC keeps the card from there: orca-pipeline,
   Workspace card), then `hous worker start ... --worktree path:<worktree path> --agent claude --model <m> --effort <e>`.
-- Claude Code overwrites the tab title, so `--display-name` and `terminal rename` don't stick. After
-  launch, send `/rename SC:HOUS-xxx` (`orca terminal send --terminal <handle> --text "/rename SC:HOUS-xxx" --enter`)
-  and confirm with `orca terminal show`. A slice is `SC:HOUS-448-G6`.
+- Name the chat after launch: `orca chat rename --session <id> --name "SC:HOUS-xxx"`, with the
+  `orca_session_id:` that `orca agent list` prints for it. A slice is `SC:HOUS-448-G6`. Seats run as chats, so
+  `terminal send` and `terminal rename` don't reach them.
 - The SC's seats run in that workspace (or further story-numbered worktrees it creates); the SC
   cleans those up, and the EC removes the SC's workspace at close-out, except a retained parked PR's.
 
@@ -141,12 +141,13 @@ reaches it (`consumer_fenced`); only replies to its own asks get through.
   PC reports its sub-run ID in its first ask to its launcher; record it.
 - Send follow-ups to `run:<SC sub-run>` as `--type handoff` or `--type question` (`status` may not wake it), or
   answer through its pending ask.
-- For anything urgent, also `orca terminal send` a one-line pointer into the SC's terminal.
+- For anything urgent, also send a one-line pointer straight to the SC's chat (`orca agent send`, by its
+  `orca_session_id:`).
 - Never assume a mailed decision was applied; ask the SC to confirm it.
-- On each `night-mode` on/off change, send to `run:<sub-run>` plus a one-line terminal pointer and require
+- On each `night-mode` on/off change, send to `run:<sub-run>` plus a one-line chat pointer and require
   confirmation. The EC does this for its SCs and directly launched PCs; SCs do the same for their PCs and
   confirm propagation. If the sub-run is unknown, use a pending ask to obtain it and convey state. With no
-  sub-run and no pending ask, the terminal pointer carries the state and requests the ID. Require
+  sub-run and no pending ask, the chat pointer carries the state and requests the ID. Require
   confirmation either way; never assume delivery. A new coordinator's brief carries state before work
   starts. Record any actual delivery refusal.
 

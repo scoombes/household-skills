@@ -348,7 +348,7 @@ Assignment:
 - Think you missed something? `orca orchestration inbox --terminal run:<run_id> --limit 50` lists mail already
   handled and takes nothing.
 - `send --to dispatch:` mail is read only at the seat's next check. Put decision-critical input in a new
-  dispatch, or `terminal send` to a mid-turn Claude.
+  dispatch, or add `--interrupt` to make it the seat's next input (the receipt says whether it did).
 - Status to Sean at each stage transition: brief, verdict first, plain words (no internal codes), times
   in EDT. At night, routine notices also go in the wake-up report; only the waits named in `night-mode`
   stop affected work.
