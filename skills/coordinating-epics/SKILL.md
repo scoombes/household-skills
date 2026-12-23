@@ -129,27 +129,25 @@ Every SC gets its own Orca workspace, never the EC's (`--worktree current` from 
   then `orca reference add HOUS-xxx --worktree path:<worktree path>` (the SC keeps the card from there: orca-pipeline,
   Workspace card), then `hous worker start ... --worktree path:<worktree path> --agent claude --model <m> --effort <e>`.
 - Name the chat after launch: `orca chat rename --session <id> --name "SC:HOUS-xxx"`, with the
-  `orca_session_id:` that `orca agent list` prints for it. A slice is `SC:HOUS-448-G6`. Seats run as chats, so
-  `terminal send` and `terminal rename` don't reach them.
+  `orca_session_id:` that `orca agent list` prints for it. A slice is `SC:HOUS-448-G6`. If the launch
+  receipt says it opened as a terminal, use `orca terminal rename --terminal <handle> --title` instead.
 - The SC's seats run in that workspace (or further story-numbered worktrees it creates); the SC
-  cleans those up, and the EC removes the SC's workspace at close-out, except a retained parked PR's.
+  cleans those up, and the EC removes the SC's workspace at close-out, with the exceptions under Cleanup.
 
 ## EC → SC and PC messaging
 Once an SC binds its own sub-worker Run, mail to `dispatch:<SC dispatch>` on the EC's Run never
 reaches it (`consumer_fenced`); only replies to its own asks get through.
 - At launch, have the SC report its sub-run ID in its first ask; record it in `epic-log.md`. Every SC and
   PC reports its sub-run ID in its first ask to its launcher; record it.
-- Send follow-ups to `run:<SC sub-run>` as `--type handoff` or `--type question` (`status` may not wake it), or
-  answer through its pending ask.
-- For anything urgent, send the instruction once to the Run and add a nudge that is only a pointer. A chat:
-  `orca agent send <its orca_session_id> 'Read your Run mail now' --now`. A terminal coordinator refuses that; use
-  `orca orchestration send --to <terminal_handle> --type question --subject 'Run mail' --body 'Read your Run mail
-  now'` and read the receipt.
+- To answer a pending ask, reply to its message ID. Otherwise send the instruction once, to the coordinator
+  itself: `orca orchestration send --to <its orca_session_id or terminal handle> --type handoff --subject '<topic>'
+  --body '<instruction>'`, without `--run` (Orca refuses a launched coordinator that names another Run). It works
+  before the recipient has a sub-run. Read the receipt.
+- For anything urgent to a chat, follow it with `orca agent send <its orca_session_id> 'Read your Run mail now' --now`.
 - Never assume a mailed decision was applied; ask the SC to confirm it.
-- On each `night-mode` on/off change, send to `run:<sub-run>` as `--type question` plus the same nudge, and require
-  confirmation. The EC does this for its SCs and directly launched PCs; SCs do the same for their PCs and
-  confirm propagation. If the sub-run is unknown, use a pending ask to obtain it and convey state. With no
-  sub-run and no pending ask, the same command carries the current state and asks for the ID. Require
+- On each `night-mode` on/off change, send it the same way, with the nudge, and require confirmation. The EC does
+  this for its SCs and directly launched PCs; SCs do the same for their PCs and confirm propagation. Ask for the
+  sub-run ID in the same message if it is unknown. Require
   confirmation either way; never assume delivery. A new coordinator's brief carries state before work
   starts. Record any actual delivery refusal.
 

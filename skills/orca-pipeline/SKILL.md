@@ -346,7 +346,8 @@ Assignment:
   you have none.
 - **A coordinator waiting only on Sean** has no report to give, so Orca may tell its launcher it stopped
   without reporting. Tell your launcher first, with one escalation naming the wait. A launcher that gets
-  Orca's notice for a coordinator it has logged as waiting leaves it open and does not replace it.
+  Orca's notice reads `worker-show`: still live means resting, so leave it open; exit confirmed means replace it
+  as above, and hand the pending Sean question and its open seats to the replacement.
 - Don't count on `status` mail to wake anyone. Send whatever the recipient must act on, coordinator to
   coordinator too, as `--type question` or `--type handoff`.
 - **One stall timer.** (Coordinators are always Claude, because this timer needs its background Bash.) A seat that hangs without dying sends nothing. While any seat is running, also while you
@@ -398,7 +399,7 @@ open on purpose.
 - **Sweep before every launch and at every wake:** do the step above for every settled ledger Dispatch not yet
   accounted for (`worker-list` pages: follow `nextCursor` to the end), and close idle custom-argv ledger terminals
   with no running dispatch.
-- **Remove ledger worktrees when their job ends:** the PR worktree when its PR merges. Panel reviewers
+- **Remove ledger worktrees when their job ends**, except one holding a preserved or still-active session: the PR worktree when its PR merges. Panel reviewers
   are read-only and run in the PR worktree; they need no worktree of their own. Before removing one, run
   `git status --ignored` in it and read the ignored list: a tracked-file diff can't see ignored files, and
   that is how a merged PR's fixtures were lost (a `*.log` rule ignored them, so its gate passed only in that
@@ -407,7 +408,7 @@ open on purpose.
 - **Never close a working seat.** Read the screen first.
 - **Don't finish with open items.** An SC's `worker_done` includes its final sweep showing every ledger
   item closed, removed or accounted for as preserved, except named worktrees kept for an open PR. The EC checks this before launching
-  the next SC, then removes the SC's own workspace, except a retained parked PR's. In `night-mode`, an SC
+  the next SC, then removes the SC's own workspace, except a retained parked PR's or one holding a preserved or live session. In `night-mode`, an SC
   waiting only on Sean stays open with its ledger current instead of handing back a final sweep.
 - **Not on your ledger** (Sean's, or left by a dead coordinator): leave it, and mention it once in your
   next status to Sean.

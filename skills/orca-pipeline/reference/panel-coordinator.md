@@ -111,8 +111,8 @@ Panel round N (head <sha>):
 - [ ] Both APPROVE? Collect remaining non-blocking follow-ups; no new round for those items
 - [ ] Proportion applied; downgrades and fix rejections posted on the PR
 - [ ] Safe log folder kept, with its retention date recorded in `status.md` (repo-testing.md, Evidence
-  capture and retention); delete only secret-bearing artifacts. Reviewer terminals
-  closed and their worktrees removed
+  capture and retention); delete only secret-bearing artifacts. Reviewer seats accounted
+  for under Cleanup (SKILL.md)
 - [ ] Blocking findings open? -> fresh fix seat (rebase onto `origin/main`, push, green GitHub CI at
   the new head, `hous pr logs`; no-workflow repos: the full local gate + new logs; proof added only for a
   changed risk or a demonstrated gap) -> next round within this cycle (max 3); at the limit follow Outcomes
