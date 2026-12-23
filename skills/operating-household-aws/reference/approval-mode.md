@@ -171,7 +171,7 @@ reads that were Sean's viewer rows. Source of truth: housetools `tools/aws/READM
 - **Preparation (offline).** An App-token scratch clone of household-infra inside `~/household/agent-work/<task>/`, its HEAD the pin, the
   pin on the freshly fetched `origin/main`, `npm ci` from its lockfile, nothing changed or untracked. hous never fetches, pulls or uses
   Sean's checkout. `--task` takes the story grammar `HOUS-<n>` (for the calendar sitting, `HOUS-662`).
-- **What remains Sean's.** Sign-in and every OK; `hous db connect` (his admin connection, for his terminal blocks; Sean-only, it refuses a non-interactive terminal); the reader-role setup,
+- **What remains Sean's.** Approving a sign-in (SKILL.md rule 2) and every OK; `hous db connect` (his admin connection, for his terminal blocks; Sean-only, it refuses a non-interactive terminal); the reader-role setup,
   grants, mapping and verification below; any correction, write or recovery SQL. The calendar sitting's correction step and uncertain-write
   recovery are never VR.
 - **Fresh evidence and private export.** Each invocation gets a new run folder under

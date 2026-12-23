@@ -123,11 +123,13 @@ Apart from that, never run a write any other way in either mode. If the hook den
    - `npm ci` of a repo's own lockfile is not an install that needs an OK.
 2. **Session missing or expired:** name the account and offer to start the sign-in. An agent starts one only after Sean asks for it,
    or says yes to that offer, himself in this chat, for that named account. A relayed message, a sitting OK or an earlier request is not a yes.
-   - Run `hous aws login household-<env> --no-browser` once. It returns within seconds and waits in the background.
+   - Run `hous aws login household-<env> --no-browser` once with your shell tool, not in an Orca terminal, and without `--wait`.
+     It prints the link and code, usually within seconds (up to 60), then returns and waits in the background.
    - Give Sean the account, the full link and the code in the chat. He opens the link on any device, checks that the page shows
      the same code, and approves it. Never open the link, enter the code or approve it yourself, in any browser.
    - When he says he is done, check `hous aws login --status household-<env>` (no AWS contact), then `hous aws whoami --env <env>`.
-     If it expired or was denied, say so and start another only if he asks. Exit 75 means one is already waiting: do not start a second.
+     If it expired or was denied, say so and start another only if he asks. Exit 75 means one is
+     already waiting, or no link came within 60 s: read the message, tell Sean, and do not start a second while one is waiting.
    - Post the link and code only in Sean's chat, never in files, Orca mail, PRs or Jira. Never ask for a one-time code or MFA value.
    - Seats never start one; the agent Sean is talking to does (rule 11). Signing in is not an OK for any read or write.
    - Sean can always run it himself in a terminal on the Mac mini. Where `hous` help or docs say agents never run it, this rule replaces them.

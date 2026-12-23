@@ -30,7 +30,8 @@ Seats never message Sean.
 Every coordinator may message Sean directly. With night mode off, ask Sean in plain text with a
 recommendation. There is no timer or default answer; unrelated seats keep working. Use a blocking picker
 only when he is clearly at the keyboard. AWS OKs always use the picker required by
-`operating-household-aws`; ordinary plain-text replies never authorize AWS. In a sitting, only the SC
+`operating-household-aws`; ordinary plain-text replies never authorize an AWS read or write
+(a plain yes in his chat may start a sign-in, under that skill's rule 2). In a sitting, only the SC
 that owns it asks Sean everything about the sitting, in its own tab: a picker for every OK and choice
 (free-text step reports are asked there too); no other coordinator
 shows or relays a sitting picker (`operating-household-aws` rule 11). Seats never ask Sean directly.
