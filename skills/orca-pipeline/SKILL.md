@@ -333,20 +333,22 @@ Assignment:
 - In a chat each message arrives whole: act on it. If a wake names a `check` command (a terminal coordinator,
   or a message too large for a chat), run it directly, with nothing piped after it, and read all its output.
   If output was lost, run the recovery command it printed, or read the full mail with `orca orchestration
-  inbox --terminal run:<run_id> --limit 50 --full`, which takes nothing. Match message and dispatch IDs to
-  your ledger before acting, so nothing is done twice.
+  inbox --terminal run:<run_id> --limit 50 --full`, which takes nothing; raise the limit until you reach the
+  last message you acted on. Before acting, check the dispatch in your ledger, and record what you did there,
+  so nothing is done twice.
 - Every wake is a checkpoint: act on the message, read `hous worker status --seats <path>`, then run the
   cleanup sweep. In a CRITICAL halt, skip the sweep for everything the halt covers: nothing there is closed.
 - **A seat reported stopped** may still be alive. Read `worker-show` and follow its `next`. Launch a
-  replacement only once exit is confirmed (`exited`, or a `worker-stop` receipt that says stopped).
-  `lost`, `unverifiable` or `stop_unknown` is not confirmation: report it to your launcher, or Sean if you have
+  replacement only once its process is confirmed gone: liveness `exited`, or a `worker-stop` receipt that says
+  it closed the agent. `state=stopped` with `processAction=none` only fences the dispatch; the agent may still run.
+  That, `lost`, `unverifiable` or `stop_unknown` is not confirmation: report it to your launcher, or Sean if you have
   none, and don't start a second seat on that work.
 - **A coordinator waiting only on Sean** has no report to give, so Orca may tell its launcher it stopped
   without reporting. Tell your launcher first, with one escalation naming the wait. A launcher that gets
   Orca's notice for a coordinator it has logged as waiting leaves it open and does not replace it.
 - Don't count on `status` mail to wake anyone. Send whatever the recipient must act on, coordinator to
   coordinator too, as `--type question` or `--type handoff`.
-- **One stall timer.** A seat that hangs without dying sends nothing. While any seat is running, also while you
+- **One stall timer.** (Coordinators are always Claude, because this timer needs its background Bash.) A seat that hangs without dying sends nothing. While any seat is running, also while you
   hold an ask for Sean, keep exactly one `hous worker wait --seats <path> --timeout 3600` going via Bash
   `run_in_background` with a tool timeout of 3900000 ms. It reads seat state, never mail. However it ends
   (done, failed, timed out, cancelled, or exit 1 because the seat table could not be read), treat it as a
@@ -384,13 +386,15 @@ open on purpose.
   it. The ledger is the only list you may clean.
 - **Settlement includes cleanup.** For each settled seat: `worker-release`, then confirm with `orca
   orchestration worker-list --run <run>` that its `terminalState` is `released`, then mark it settled in the
-  ledger. Not confirmed released = not processed; handled mail proves nothing about the seat. Most seats are
+  ledger. A row with no terminal left to release (its chat went on to a follow-up dispatch, or it never owned
+  one) is settled too: write that reason in the ledger. Follow any other receipt's `next`. Neither of these = not
+  processed; handled mail proves nothing about the seat. Most seats are
   chats and never appear in `terminal list`. If release reports `user_takeover`, Sean is using that seat:
-  leave it and mention it once in your next status. A seat you launched with custom argv is reported retained:
+  leave it and its worktree (`worktree rm` would end the chat), and mention it once in your next status. A seat you launched with custom argv is reported retained:
   read its screen, confirm idle, then `terminal close`. Kept-open seats don't close when they finish, so this
   step is never skipped; `worker-release` also clears the keep-open.
-- **Sweep before every launch and at every wake:** in `worker-list --run <run>`, release every settled ledger
-  seat still `retained`; for custom-argv seats, also `terminal list --worktree <wt>` and close idle ledger
+- **Sweep before every launch and at every wake:** in `worker-list --run <run>` (follow `nextCursor` to the end), go
+  through every settled ledger dispatch that is not yet marked settled and do the step above; for custom-argv seats, also `terminal list --worktree <wt>` and close idle ledger
   terminals with no running dispatch.
 - **Remove ledger worktrees when their job ends:** the PR worktree when its PR merges. Panel reviewers
   are read-only and run in the PR worktree; they need no worktree of their own. Before removing one, run

@@ -86,12 +86,15 @@ The supervisor acts: the EC for its SCs and PCs, the SC for its PCs, Sean for th
    merge it as is.
 2. **Second slip:** replace it.
    1. Tell it to stop and write `handover.md` in its work dir: story state; what it did itself
-      (commits, files, PR changes); open seats with dispatch IDs; its ledger; decisions made and
+      (commits, files, PR changes); its sub-run ID; open seats with dispatch IDs; its ledger; decisions made and
       pending; next step.
    2. Check the handover against reality (git log, the PR, `hous worker status`, the ledger). Fill
       gaps by reading, not by asking it to keep working.
-   3. Confirm in `worker-list` that its seats are kept open, then `worker-stop --dispatch <id>`: stopping it
-      also stops any helper that is not. Then `worker-release`. The new coordinator adopts its seats.
-   4. Launch a fresh coordinator with the handover, the original brief, and this line: "Your
+   3. Launch a fresh coordinator with the handover, the original brief, and this line: "Your
       predecessor was replaced for doing seat work; treat everything it did itself as unreviewed."
+   4. Don't stop or release it yet: `worker-stop` also stops the seats it launched, even ones started with
+      `--keep-open`. Have it end its turn and do nothing more. The new coordinator runs `run-use --id <its
+      sub-run>` before anything else, so the seats now report to it, then reads that Run's inbox and
+      `worker-list` to catch up. Close the old one only when every seat it launched has settled and been
+      released.
    5. Tell Sean who was replaced, why, and where the handover is.

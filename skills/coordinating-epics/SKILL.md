@@ -142,8 +142,8 @@ reaches it (`consumer_fenced`); only replies to its own asks get through.
 - Send follow-ups to `run:<SC sub-run>` as `--type handoff` or `--type question` (`status` may not wake it), or
   answer through its pending ask.
 - For anything urgent, also nudge the SC's chat: `orca agent send <its orca_session_id> "Read your Run mail now" --now`.
-  The nudge carries no instruction of its own, so nothing is done twice. An SC in a terminal refuses it; the
-  Run mail is its only route.
+  The nudge carries no instruction of its own, so nothing is done twice. An SC in a terminal refuses it:
+  use `orca orchestration send --to <its terminal handle> --type question` instead, and read the receipt.
 - Never assume a mailed decision was applied; ask the SC to confirm it.
 - On each `night-mode` on/off change, send to `run:<sub-run>` as `--type question` plus the same nudge, and require
   confirmation. The EC does this for its SCs and directly launched PCs; SCs do the same for their PCs and
