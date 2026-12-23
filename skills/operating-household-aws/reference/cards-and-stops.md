@@ -71,7 +71,7 @@ the summary and stops the remaining list. A replacement or later-built card need
 ## When a verb stops
 | Message (start of it) | Meaning and what to do |
 |---|---|
-| `no AWS session for household-<env>: ask Sean to run hous aws login ...` (exit 4) | Rule 2. Wait for Sean. |
+| `no AWS session for household-<env>: ask Sean to run hous aws login ...` (exit 4) | Rule 2. Offer Sean the sign-in and wait for his yes. |
 | `STOP: caller <arn> is not an Identity Center session in the <env> account <id>` | Wrong profile or account. Stop; Sean signs in to the right one. |
 | `unknown option`, `--task is required`, `--go must hold Sean's sitting OK`, `name at least one stack`, `<Stack> is named twice` (exit 2) | Fix the call; the usage line follows. |
 | `--words must be the approval label printed on <id>, exactly as chosen in the picker: nothing was recorded (Reject, typed text or any other words are not an OK)` (`ok`, exit 2; `tools/aws/src/approval.ts:15`, `tools/aws/README.md:358`) | Nothing was recorded. Stop: Sean chose `Reject`, or the reply is not the exact `Approve <id> <12 hex>` label the card or summary printed (no trimming, case folding or partial hash). Never reword or replay it; ask again only with the card or summary shown in full. |
