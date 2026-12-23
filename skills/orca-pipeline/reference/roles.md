@@ -85,16 +85,19 @@ The supervisor acts: the EC for its SCs and PCs, the SC for its PCs, Sean for th
    repo change it made is unreviewed: a seat redoes it or it goes through the normal panel. Never
    merge it as is.
 2. **Second slip:** replace it.
-   1. Tell it to stop and write `handover.md` in its work dir: story state; what it did itself
-      (commits, files, PR changes); its sub-run ID; open seats with dispatch IDs; its ledger; decisions made and
-      pending; next step.
+   1. Have the predecessor finish its current coordination action, cancel its timers, and write `handover.md` in
+      its work dir: story state; what it did itself (commits, files, PR changes); its sub-run ID; processed
+      message IDs; open seats with dispatch IDs; its ledger; decisions made and pending; action receipts; next
+      step. Then it ends its turn and stays retired, including on any later wake. Confirm it is idle.
    2. Check the handover against reality (git log, the PR, `hous worker status`, the ledger). Fill
       gaps by reading, not by asking it to keep working.
-   3. Launch a fresh coordinator with the handover, the original brief, and this line: "Your
-      predecessor was replaced for doing seat work; treat everything it did itself as unreviewed."
-   4. Don't stop or release it yet: `worker-stop` also stops the seats it launched, even ones started with
-      `--keep-open`. Have it end its turn and do nothing more. The new coordinator runs `run-use --id <its
-      sub-run>` before anything else, so the seats now report to it, then reads that Run's inbox and
-      `worker-list` to catch up. Close the old one only when every seat it launched has settled and been
-      released.
+   3. Launch a fresh Claude coordinator as a sibling, in your own Run on a separate replacement Task, with the
+      handover, the original brief, and this line: "Your predecessor was replaced for doing seat work; treat
+      everything it did itself as unreviewed." It runs `orca orchestration run-use --id <predecessor sub-run>`
+      before creating any Run or advancing work, then reconciles that Run's full inbox against the handed-over
+      message IDs, and all worker and seat records.
+   4. Record the predecessor as retired and handle any later stop notice or report from it as retirement only.
+      Never `worker-stop` it while its seats run: that stops them too, even ones started with `--keep-open`. Close
+      it after every helper Dispatch under it has settled and its cleanup is accounted for (SKILL.md, Cleanup),
+      documented preserves included; follow the stop and release receipts before marking it complete.
    5. Tell Sean who was replaced, why, and where the handover is.

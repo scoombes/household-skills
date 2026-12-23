@@ -141,14 +141,15 @@ reaches it (`consumer_fenced`); only replies to its own asks get through.
   PC reports its sub-run ID in its first ask to its launcher; record it.
 - Send follow-ups to `run:<SC sub-run>` as `--type handoff` or `--type question` (`status` may not wake it), or
   answer through its pending ask.
-- For anything urgent, also nudge the SC's chat: `orca agent send <its orca_session_id> "Read your Run mail now" --now`.
-  The nudge carries no instruction of its own, so nothing is done twice. An SC in a terminal refuses it:
-  use `orca orchestration send --to <its terminal handle> --type question` instead, and read the receipt.
+- For anything urgent, send the instruction once to the Run and add a nudge that is only a pointer. A chat:
+  `orca agent send <its orca_session_id> 'Read your Run mail now' --now`. A terminal coordinator refuses that; use
+  `orca orchestration send --to <terminal_handle> --type question --subject 'Run mail' --body 'Read your Run mail
+  now'` and read the receipt.
 - Never assume a mailed decision was applied; ask the SC to confirm it.
 - On each `night-mode` on/off change, send to `run:<sub-run>` as `--type question` plus the same nudge, and require
   confirmation. The EC does this for its SCs and directly launched PCs; SCs do the same for their PCs and
   confirm propagation. If the sub-run is unknown, use a pending ask to obtain it and convey state. With no
-  sub-run and no pending ask, the nudge itself carries the state and requests the ID. Require
+  sub-run and no pending ask, the same command carries the current state and asks for the ID. Require
   confirmation either way; never assume delivery. A new coordinator's brief carries state before work
   starts. Record any actual delivery refusal.
 
@@ -219,7 +220,7 @@ cannot be "cheap to leave"); do not add it to the end-of-epic follow-up list. Th
 - **SC:** its own ledger (orca-pipeline, Cleanup).
 - **EC:** release each finished SC's and PC's seat (they can't release themselves after reporting
   done), remove the SC's workspace (`git status --ignored` first, as in orca-pipeline's Cleanup; then
-  `worktree rm`; release alone leaves it) except a retained parked PR's, and run a final sweep. An SC
+  `worktree rm`; release alone leaves it) except a retained parked PR's or one holding a preserved or still-active session, and run a final sweep. An SC
   waiting only on Sean under `night-mode` is not finished: do not release it.
 
 ## Changing this skill
