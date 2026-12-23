@@ -16,9 +16,9 @@ def run(cmd, timeout=45):
     try:
         out, err = p.communicate(timeout=timeout)
     except subprocess.TimeoutExpired:
-        p.terminate()  # not kill: agent-token revokes its token on the way out
+        p.terminate()  # not kill: agent-token revokes its token on the way out, with slow retries
         try:
-            p.communicate(timeout=15)
+            p.communicate(timeout=120)
         except subprocess.TimeoutExpired:
             p.kill()
             p.communicate()
@@ -59,10 +59,10 @@ def last_message(a):
     try:
         rows = json.loads(run(["orca", "agent", "read", a["orcaSessionId"], "--limit", "12", "--json"]))["result"]
         rows = next(v for v in rows.values() if isinstance(v, list))
-        cut = any(x.get("shortened") or x.get("limited") or x.get("truncated") for x in rows if x.get("role") == "assistant")
-        texts = [x.get("text") or x.get("content") for x in rows if (x.get("role") or x.get("type")) == "assistant"]
-        texts = [t for t in texts if isinstance(t, str) and t.strip()]
-        return texts[-1].strip() + ("\n[cut short: read this chat before relying on it]" if cut else "")
+        spoken = [i for i, x in enumerate(rows) if x.get("role") == "assistant" and isinstance(x.get("text"), str) and x["text"].strip()]
+        # Orca can swap an oversized reply for a shortened system entry, so look at everything from the last reply on.
+        cut = any(x.get("shortened") for x in rows[spoken[-1]:])
+        return rows[spoken[-1]]["text"].strip() + ("\n[cut short: read this chat before relying on it]" if cut else "")
     except Exception:
         return (a.get("lastAssistantMessage") or "(no message)").strip() + "\n[cut short: read this chat before relying on it]"
 
