@@ -139,7 +139,8 @@ Once an SC binds its own sub-worker Run, mail to `dispatch:<SC dispatch>` on the
 reaches it (`consumer_fenced`); only replies to its own asks get through.
 - At launch, have the SC report its sub-run ID in its first ask; record it in `epic-log.md`. Every SC and
   PC reports its sub-run ID in its first ask to its launcher; record it.
-- Send follow-ups to `run:<SC sub-run>`, or answer through its pending ask.
+- Send follow-ups to `run:<SC sub-run>` as `--type handoff` or `--type question` (`status` may not wake it), or
+  answer through its pending ask.
 - For anything urgent, also `orca terminal send` a one-line pointer into the SC's terminal.
 - Never assume a mailed decision was applied; ask the SC to confirm it.
 - On each `night-mode` on/off change, send to `run:<sub-run>` plus a one-line terminal pointer and require

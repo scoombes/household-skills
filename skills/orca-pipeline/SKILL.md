@@ -326,15 +326,19 @@ Assignment:
 ## Coordinator loop
 
 - **Don't wait; end your turn.** When every open item is with a seat or with Sean, end your turn. Orca wakes
-  you with each message, `status` included, and with an `escalation` carrying `stopReason` when a seat stops
-  without reporting. Never run `hous worker check --wait`, `orca orchestration check --wait`, a sleep loop or
+  you with each `question`, `handoff`, `escalation` and `worker_done`, and sends an `escalation` itself when a seat
+  stops without reporting (tested on 1.4.319: a killed Claude seat and a killed Codex seat both arrived at
+  once, titled "Worker stopped on an error without reporting"). Never run `hous worker check --wait`, `orca orchestration check --wait`, a sleep loop or
   any other mail waiter: a command that takes your mail hides it from you, and Orca then has nothing to wake
   you with.
 - In a chat each message arrives whole: act on it. If a wake names a `check` command (a terminal
   coordinator, or a message too large for a chat), run that command once, directly, with nothing piped after it.
 - Every wake is a checkpoint: act on the message, run the cleanup sweep, and read `hous worker status --seats
-  <path>`. A `stopReason` of `lost`, or `unverifiable` liveness, is not proof of exit: read `worker-show`
-  first and never launch a second seat on it.
+  <path>`. A seat reported stopped may still have an open dispatch, and `lost` or `unverifiable`
+  is not proof of exit: read `worker-show`, then continue it with `send` or stop it before launching a
+  replacement.
+- Don't count on `status` mail to wake anyone. Send whatever the recipient must act on, coordinator to
+  coordinator too, as `--type question` or `--type handoff`.
 - **One stall timer.** A seat that hangs without dying sends nothing. While any seat is running, keep exactly
   one `hous worker wait --seats <path> --timeout 3600` going via Bash `run_in_background` with a tool timeout above
   3600 s. It reads seat state and never takes mail. Exit 0 (a seat reported; its report is mail) or 1 (a seat
