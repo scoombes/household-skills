@@ -126,7 +126,8 @@ Every SC gets its own Orca workspace, never the EC's (`--worktree current` from 
   the story's primary repo. A slice adds a suffix: `hous-448-g6`.
 - Create the workspace first, then launch into it:
   `orca worktree create --name hous-xxx --repo name:<repo> --base-branch main --no-parent --setup skip --json`,
-  then `hous worker start ... --worktree path:<worktree path> --agent claude --model <m> --effort <e>`.
+  then `orca reference add HOUS-xxx --worktree path:<worktree path>` (the SC keeps the card from there: orca-pipeline,
+  Workspace card), then `hous worker start ... --worktree path:<worktree path> --agent claude --model <m> --effort <e>`.
 - Claude Code overwrites the tab title, so `--display-name` and `terminal rename` don't stick. After
   launch, send `/rename SC:HOUS-xxx` (`orca terminal send --terminal <handle> --text "/rename SC:HOUS-xxx" --enter`)
   and confirm with `orca terminal show`. A slice is `SC:HOUS-448-G6`.

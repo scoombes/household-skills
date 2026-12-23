@@ -91,8 +91,7 @@ top coordinator and classifies the finding itself.
 4. Only the top coordinator (EC, else SC) sends Sean the push notification, at once, then the
    investigation. Other coordinators don't send their own alert. Use `PushNotification`. If unavailable,
    failed or not sent, tell Sean directly that push delivery is unavailable, log it, and keep the halt; do
-   not claim a push was sent. Re-notify at each `check --wait` timeout; during a full stop keep a timed
-   waiter armed, even with no seat running, until Sean responds. Use the direct channel at those
+   not claim a push was sent. During a full stop keep one background `sleep 1800` running, even with no seat running, and re-notify each time it ends, until Sean responds. Use the direct channel at those
    checkpoints if push remains unavailable. For a contained `night-mode` finding, notify once and include it
    in the report.
 5. Stopped work resumes only when Sean sets direction. Unrelated work may continue only for a contained

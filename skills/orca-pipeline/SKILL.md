@@ -178,7 +178,9 @@ One Run, all Tasks created upfront with deps, one shared worktree unless files c
 
 1. **Investigate** (Claude). Live repro with real evidence before discussing fixes. Open every screenshot;
    measure frames; characterize triggers. Output `investigation.md`: root cause (file:line), mechanism,
-   constraints any fix must respect.
+   constraints any fix must respect. First search past sessions for the symptom, error text or file name:
+   `orca search "<words>" --scope conversation --limit 10`. A hit is a lead, not evidence:
+   confirm it against current code, and name the session in `investigation.md` if you used it.
 2. **Plan.** Launch a PC (roles.md, Planning). It runs author `gpt-6.3-astra` (explicit effort, high unless the
    coordinator says otherwise) and a single reviewer Claude `opus` (high) until approved, gets Sean's answers
    to all open questions first (in `night-mode`, use the marked EC answers and routing in roles.md), and hands back the final `plan.md`: TDD-ordered tasks, acceptance criteria,
@@ -323,31 +325,24 @@ Assignment:
 
 ## Coordinator loop
 
-- Wait with `hous worker check --wait --timeout 600` (at most 3600) via Bash `run_in_background` only. A
-  `&`-detached waiter never notifies. Keep one waiter: waiters woken by the same arrival all get the same batch,
-  and you would act on it twice. `--seats <path>` names each sender by its seat.
-- Read all mail at each checkpoint, so give the waiter no `--types`. That flag decides what wakes a wait: with
-  `worker_done,escalation,question`, `status` mail sits unread until one of those arrives, and an EC's messages
-  were read late that way.
-- Run the waiter with nothing piped after it: a pipe hides the exit code and `head` can lose mail. Then read
-  its whole output file: the mail is already marked read, and small output lost to an early close is
-  undetectable. Go by the exit code in the notification:
-  - 0: messages. Act on them.
-  - 3: no mail. This is a timeout, not a failure, even though the notification says `failed`. It is a checkpoint:
-    run the cleanup sweep, re-arm, and check `hous worker status --seats <path>`, `worker-read` or git state if
-    unsure.
-  - 1: an error, never an empty wait (Orca refused, or the wait was cancelled or cut off). Read it. If it says mail
-    may have been marked read, run the command it prints to fetch the same batch.
-  - 74: the reader stalled or closed early on over about 64 KB. Run the command it prints, directly. If nothing
-    printed, `orca orchestration inbox --terminal run:<run_id> --limit <n> --full` still lists the mail.
-- A consuming check is yours alone. A script or another seat uses `hous worker check --peek`, which takes nothing.
-- Mail can't report a seat that died without sending any. `hous worker wait --seats <path> [--name <seat>]...
-  [--any] --timeout <s>`, also via `run_in_background`, reads seat state and never takes mail, so it can run beside
-  the waiter: exit 0 done (the seat's report is still mail), 1 failed or needs attention, 3 timeout. A seat's
-  question does not end it, so it never replaces the waiter.
-- Re-arm the mail waiter whenever it ends, in the same turn as you read its result, also while holding an ask
-  for Sean; a `hous worker wait` ending does not re-arm it. A timeout counts too: re-arm while any seat can
-  still send (a held ask once left a seat's question unanswered for hours).
+- **Don't wait; end your turn.** When every open item is with a seat or with Sean, end your turn. Orca wakes
+  you with each message, `status` included, and with an `escalation` carrying `stopReason` when a seat stops
+  without reporting. Never run `hous worker check --wait`, `orca orchestration check --wait`, a sleep loop or
+  any other mail waiter: a command that takes your mail hides it from you, and Orca then has nothing to wake
+  you with.
+- In a chat each message arrives whole: act on it. If a wake names a `check` command (a terminal
+  coordinator, or a message too large for a chat), run that command once, directly, with nothing piped after it.
+- Every wake is a checkpoint: act on the message, run the cleanup sweep, and read `hous worker status --seats
+  <path>`. A `stopReason` of `lost`, or `unverifiable` liveness, is not proof of exit: read `worker-show`
+  first and never launch a second seat on it.
+- **One stall timer.** A seat that hangs without dying sends nothing. While any seat is running, keep exactly
+  one `hous worker wait --seats <path> --timeout 3600` going via Bash `run_in_background` with a tool timeout above
+  3600 s. It reads seat state and never takes mail. Exit 0 (a seat reported; its report is mail) or 1 (a seat
+  failed or needs attention) usually repeats what Orca already told you; act once. Exit 3 means nothing
+  settled for an hour: check the running seats with `worker-read` or git state. Start the next timer only when
+  the last has ended and a seat is still running. Holding an ask for Sean needs no timer.
+- Think you missed something? `orca orchestration inbox --terminal run:<run_id> --limit 50` lists mail already
+  handled and takes nothing.
 - `send --to dispatch:` mail is read only at the seat's next check. Put decision-critical input in a new
   dispatch, or `terminal send` to a mid-turn Claude.
 - Status to Sean at each stage transition: brief, verdict first, plain words (no internal codes), times
@@ -356,6 +351,18 @@ Assignment:
 - Put exactly one Sean step to him at a time; parallel seats' Sean asks queue; never re-ask Sean a fact he
   already reported. In a sitting, the SC that owns it puts every Sean step and picker to him itself, in its own
   tab, never through another coordinator (`operating-household-aws` rule 11).
+
+## Workspace card
+
+Sean reads story progress from the Orca sidebar, so the coordinator that owns a workspace keeps its card
+true. These are Orca labels, not repo changes. A failed update is not a blocker; carry on.
+- At creation, on every worktree of the story: `orca reference add HOUS-xxx --worktree path:<path>`. When a
+  PR opens, add its URL to that worktree the same way.
+- At each stage change: `orca worktree set --worktree path:<path> --workspace-status <id> --comment '<line>'`.
+  `in-progress` until the PR panel starts, `in-review` during the panel, back to `in-progress` for a fix
+  round, `completed` when the PR is merged and only cleanup is left.
+- The comment is one plain-words line saying what is happening now, with no internal codes. When the story
+  waits on Sean, say what for and add `--unread`; use `--read` once he has answered.
 
 ## Cleanup (gates, not reminders)
 
@@ -371,7 +378,7 @@ open on purpose.
   handled mail says nothing about the seat: the confirmed-closed terminal is the only proof. (`check --ack` is
   only for an older Orca that does not mark; it is not part of the routine.) Kept-open seats don't close when
   they finish, so this step is never skipped; `worker-release` also clears the keep-open.
-- **Sweep before every launch and at every wait timeout:** `terminal list --worktree <wt>` for each
+- **Sweep before every launch and at every wake:** `terminal list --worktree <wt>` for each
   ledger worktree; close every idle ledger terminal with no running dispatch.
 - **Remove ledger worktrees when their job ends:** the PR worktree when its PR merges. Panel reviewers
   are read-only and run in the PR worktree; they need no worktree of their own. Before removing one, run
