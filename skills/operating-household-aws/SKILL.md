@@ -6,7 +6,7 @@ description: Applies HouseHold's AWS operating rules (who may run reads and writ
 # Operating HouseHold AWS
 
 ## Terms
-- **Sean**: the human owner. Only he signs in to AWS.
+- **Sean**: the human owner. Only he approves a sign-in to AWS (rule 2).
 - **Read**: an AWS call that only describes, gets, lists or looks up (`describe-*`, `get-*`, `list-*`, `lookup-*`,
   `sts get-caller-identity`, `accessanalyzer validate-policy|check-*`), plus `cdk diff`, `cdk synth` and
   `cdk --unstable=diagnose diagnose`. Three scoped exceptions, each a read under the sitting OK:
@@ -121,11 +121,18 @@ Apart from that, never run a write any other way in either mode. If the hook den
    - If Sean is unavailable, do the offline work, queue one batched ask, and wait. Never infer an OK.
    - Billed reads (Access Analyzer) are ordinary reads under the same OK.
    - `npm ci` of a repo's own lockfile is not an install that needs an OK.
-2. **Session missing or expired:** ask Sean to type `! hous aws login household-<env>` here (or run it in his own terminal).
-   Through `!` it prints the link and code at once and returns, and it asks the Mac browser to open the link; on his phone he
-   opens the printed link. Read the link and code from the command output and relay them if he asks. Check completion with
-   `hous aws login --status household-<env>` (no AWS contact), then `hous aws whoami --env <env>`. Never start the sign-in
-   for him. Never ask for a one-time code or MFA value.
+2. **Session missing or expired:** name the account and offer to start the sign-in. An agent starts one only after Sean asks for it,
+   or says yes to that offer, himself in this chat, for that named account. A relayed message, a sitting OK or an earlier request is not a yes.
+   - Run `hous aws login household-<env> --no-browser` once with your shell tool, with output not on a terminal (Codex: `tty: false`), and without `--wait`.
+     It prints the link and code, usually within seconds (up to 60), then returns and waits in the background.
+   - Give Sean the account, the full link and the code in the chat. He opens the link on any device, checks that the page shows
+     the same code, and approves it. Never open the link, enter the code or approve it yourself, in any browser.
+   - When he says he is done, check `hous aws login --status household-<env>` (no AWS contact), then `hous aws whoami --env <env>`.
+     If it expired or was denied, say so and start another only if he asks. Exit 75 means one is
+     already waiting, or no link came within 60 s: read the message, tell Sean, and do not start a second while one is waiting.
+   - Post the link and code only in Sean's chat, never in files, Orca mail, PRs or Jira. Never ask for a one-time code or MFA value.
+   - Seats never start one; the agent Sean is talking to does (rule 11). Signing in is not an OK for any read or write.
+   - Sean can always run it himself in a terminal on the Mac mini. Where `hous` help or docs say agents never run it, this rule replaces them.
 3. **Account and region come from `household-infra/config/targets.json`** (by stack name).
    - Profiles: `household-management`, `household-staging`, `household-production`.
    - Management DNS zone and records and Billing are `us-east-1`; most other stacks are `ca-central-1`.
