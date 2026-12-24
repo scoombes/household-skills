@@ -4,9 +4,9 @@
   needs.py add "<what Sean has to do>" [--minutes N] [--where any|computer|mini] [--chat ID]
   needs.py done [--chat ID]
   needs.py list          JSON; first clears entries Sean has replied to, or whose chat was closed
-  needs.py replied       for the hook that runs when Sean sends a message: clears this chat's entry
+  needs.py replied --at MS   for the hook that runs when Sean sends a message: clears this chat's entry
 """
-import argparse, json, os, re, sqlite3, subprocess, sys, time
+import argparse, contextlib, fcntl, json, os, re, sqlite3, subprocess, sys, time
 from pathlib import Path
 
 STATE = Path(os.environ.get("NEEDS_SEAN_DIR") or Path.home() / ".local/state/needs-sean")
@@ -32,39 +32,59 @@ def path_of(chat):
     return STATE / f"{chat}.json"
 
 
-def save(path, entry):
+@contextlib.contextmanager
+def locked(chat):
+    """One change at a time per chat: the agent, Sean's reply and the panel can all act at once."""
+    path = path_of(chat)
     STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with open(path.with_suffix(".lock"), "w") as f:
+        fcntl.flock(f, fcntl.LOCK_EX)
+        yield path
+
+
+def save(path, entry):
     tmp = path.with_suffix(f".{os.getpid()}.tmp")
     tmp.write_text(json.dumps(entry, ensure_ascii=False))
     os.replace(tmp, path)
 
 
 def add(chat, what, minutes, where):
-    path = path_of(chat)
-    old = json.loads(path.read_text()) if path.exists() else {}
-    name = title(chat)
-    before = old.get("before") if old and name == old.get("starred") else name
-    before = (before or "Chat").removeprefix(STAR)
-    entry = {"chat": chat, "what": " ".join(what.split())[:300], "minutes": minutes, "where": where,
-             "since": int(time.time() * 1000), "before": before, "starred": STAR + before}
-    save(path, entry)
-    orca("chat", "rename", "--session", chat, "--name", entry["starred"])
-    return entry
+    with locked(chat) as path:
+        old = json.loads(path.read_text()) if path.exists() else {}
+        name = title(chat)
+        if not name:
+            sys.exit("needs.py: Orca has no open chat with that ID.")
+        before = old["before"] if old and name == old["starred"] else name
+        entry = {"chat": chat, "what": " ".join(what.split())[:300], "minutes": minutes, "where": where,
+                 "since": int(time.time() * 1000), "before": before, "starred": before if before.startswith(STAR) else STAR + before}
+        save(path, entry)
+        if name != entry["starred"]:
+            orca("chat", "rename", "--session", chat, "--name", entry["starred"])
+        return entry
 
 
-def clear(chat):
-    path = path_of(chat)
-    if not path.exists():
+def clear(chat, cutoff=None):
+    """Take the mark off, unless it is newer than `cutoff` (when Sean replied)."""
+    if not path_of(chat).exists():
         return False
-    entry = json.loads(path.read_text())
-    try:
-        if title(chat) == entry["starred"]:  # leave a name someone changed since
+    with locked(chat) as path:
+        if not path.exists():
+            return False
+        entry = json.loads(path.read_text())
+        if cutoff is not None and entry["since"] > cutoff:
+            return False
+        # A failure keeps the entry, so a later run can still restore the name. Leave a name someone changed since.
+        if entry["before"] != entry["starred"] and title(chat) == entry["starred"]:
             orca("chat", "rename", "--session", chat, "--name", entry["before"])
-    except RuntimeError as e:
-        if "not_found" not in str(e) and "not found" not in str(e).lower():
-            raise  # keep the entry, so a later run can still restore the name
-    path.unlink(missing_ok=True)
-    return True
+        path.unlink(missing_ok=True)
+        return True
+
+
+def forget(chat):
+    """The chat was closed: there is no name left to restore."""
+    with locked(chat) as path:
+        path.unlink(missing_ok=True)
+    path_of(chat).with_suffix(".lock").unlink(missing_ok=True)
 
 
 def last_typed():
@@ -84,12 +104,20 @@ def listing():
     if not entries:
         return []
     typed = last_typed()
+    answer = orca("agent", "list")
+    is_open = {a.get("orcaSessionId") for a in answer["agents"]}
     kept = []
     for e in entries:
+        if e["chat"] not in is_open and not answer.get("truncated"):
+            forget(e["chat"])
+            continue
         if typed.get(e["chat"], 0) > e["since"]:
             try:
-                clear(e["chat"])
-                continue
+                if clear(e["chat"], typed[e["chat"]]):
+                    continue
+                if not path_of(e["chat"]).exists():
+                    continue
+                e = json.loads(path_of(e["chat"]).read_text())
             except Exception:
                 pass
         kept.append(e)
@@ -103,7 +131,9 @@ def main():
     a.add_argument("what")
     a.add_argument("--minutes", type=int)
     a.add_argument("--where", choices=["any", "computer", "mini"], default="any")
-    for x in (a, s.add_parser("done"), s.add_parser("replied")):
+    r = s.add_parser("replied")
+    r.add_argument("--at", type=int, required=True, help="when Sean replied, in ms")
+    for x in (a, s.add_parser("done"), r):
         x.add_argument("--chat", default=os.environ.get("ORCA_AGENT_SESSION_ID", ""))
     s.add_parser("list")
     o = p.parse_args()
@@ -113,7 +143,7 @@ def main():
     elif o.cmd == "list":
         print(json.dumps(listing(), ensure_ascii=False))
     else:
-        print("cleared" if clear(chat) else "nothing was listed for this chat")
+        print("cleared" if clear(chat, getattr(o, "at", None)) else "nothing was listed for this chat")
 
 
 if __name__ == "__main__":
