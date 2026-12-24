@@ -121,7 +121,15 @@ def main():
                 found += job.result()
             except Exception as e:
                 failed.append(f"pull requests of {repo} ({str(e)[-120:]})")
-    print(f"# STOPPED CHATS ({len(stopped)}): waiting ones first, then Sean's own chats and coordinators, newest first")
+    try:
+        listed = json.loads(run([sys.executable, str(Path(__file__).with_name("needs.py")), "list"]))
+    except Exception as e:
+        listed = []
+        failed.append(f"the chats marked as needing Sean ({str(e)[-120:]})")
+    print(f"# MARKED BY THEIR AGENT AS NEEDING SEAN ({len(listed)})")
+    for e in listed:
+        print(f"{e['starred']} | {e['what']} | minutes={e['minutes']} where={e['where']} | since {ago(e['since'])} | id={e['chat']}")
+    print(f"\n# STOPPED CHATS ({len(stopped)}): waiting ones first, then Sean's own chats and coordinators, newest first")
     for _, _, space, name, state, a, typed in stopped:
         old = " OLD" if time.time() * 1000 - a["stateStartedAt"] > OLD_DAYS * 864e5 else ""
         print(f"\n## {space} / {name}\nstate={state}{old}, stopped {ago(a['stateStartedAt'])}, Sean last typed {ago(typed) if typed else 'never'}, id={a.get('orcaSessionId')}")
