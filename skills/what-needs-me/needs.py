@@ -4,7 +4,7 @@
   needs.py add "<what Sean has to do>" [--minutes N] [--where any|computer|mini] [--chat ID]
   needs.py done [--chat ID]
   needs.py list          JSON; first clears entries Sean has replied to, or whose chat was closed
-  needs.py replied --at MS   for the hook that runs when Sean sends a message: clears this chat's entry
+  needs.py replied       for the hook that runs when Sean sends a message: clears this chat's entry
 """
 import argparse, contextlib, fcntl, json, os, re, sqlite3, subprocess, sys, time
 from pathlib import Path
@@ -84,7 +84,6 @@ def forget(chat):
     """The chat was closed: there is no name left to restore."""
     with locked(chat) as path:
         path.unlink(missing_ok=True)
-    path_of(chat).with_suffix(".lock").unlink(missing_ok=True)
 
 
 def last_typed():
@@ -131,9 +130,7 @@ def main():
     a.add_argument("what")
     a.add_argument("--minutes", type=int)
     a.add_argument("--where", choices=["any", "computer", "mini"], default="any")
-    r = s.add_parser("replied")
-    r.add_argument("--at", type=int, required=True, help="when Sean replied, in ms")
-    for x in (a, s.add_parser("done"), r):
+    for x in (a, s.add_parser("done"), s.add_parser("replied")):
         x.add_argument("--chat", default=os.environ.get("ORCA_AGENT_SESSION_ID", ""))
     s.add_parser("list")
     o = p.parse_args()
@@ -143,7 +140,8 @@ def main():
     elif o.cmd == "list":
         print(json.dumps(listing(), ensure_ascii=False))
     else:
-        print("cleared" if clear(chat, getattr(o, "at", None)) else "nothing was listed for this chat")
+        cutoff = last_typed().get(chat, 0) if o.cmd == "replied" else None  # a mark added after the reply stays
+        print("cleared" if clear(chat, cutoff) else "nothing was listed for this chat")
 
 
 if __name__ == "__main__":
