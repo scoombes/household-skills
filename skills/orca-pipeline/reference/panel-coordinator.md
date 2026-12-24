@@ -91,8 +91,7 @@ top coordinator and classifies the finding itself.
 4. Only the top coordinator (EC, else SC) sends Sean the push notification, at once, then the
    investigation. Other coordinators don't send their own alert. Use `PushNotification`. If unavailable,
    failed or not sent, tell Sean directly that push delivery is unavailable, log it, and keep the halt; do
-   not claim a push was sent. Re-notify at each `check --wait` timeout; during a full stop keep a timed
-   waiter armed, even with no seat running, until Sean responds. Use the direct channel at those
+   not claim a push was sent. During a full stop keep one `sleep 1800` going via Bash `run_in_background` (tool timeout 2100000 ms, never a shell `&`), even with no seat running. Each time it ends, however it ends, re-notify and start the next, until Sean responds; ignore one that ends after that. Use the direct channel at those
    checkpoints if push remains unavailable. For a contained `night-mode` finding, notify once and include it
    in the report.
 5. Stopped work resumes only when Sean sets direction. Unrelated work may continue only for a contained
@@ -112,8 +111,8 @@ Panel round N (head <sha>):
 - [ ] Both APPROVE? Collect remaining non-blocking follow-ups; no new round for those items
 - [ ] Proportion applied; downgrades and fix rejections posted on the PR
 - [ ] Safe log folder kept, with its retention date recorded in `status.md` (repo-testing.md, Evidence
-  capture and retention); delete only secret-bearing artifacts. Reviewer terminals
-  closed and their worktrees removed
+  capture and retention); delete only secret-bearing artifacts. Reviewer seats accounted
+  for under Cleanup (SKILL.md)
 - [ ] Blocking findings open? -> fresh fix seat (rebase onto `origin/main`, push, green GitHub CI at
   the new head, `hous pr logs`; no-workflow repos: the full local gate + new logs; proof added only for a
   changed risk or a demonstrated gap) -> next round within this cycle (max 3); at the limit follow Outcomes

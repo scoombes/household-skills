@@ -11,14 +11,16 @@ Who it is for:
   mutant form (`--write-patches`).
 - ios-e2e seats, and any seat whose proof table requires an ios-e2e journey: `hous e2e list|run|cleanup`, and the
   ios-e2e form of `hous test` and `hous ci` below.
-- Coordinators only: `hous worker wait --seats <path>`, and `hous worker check` as the waiter. A seat does
-  not wait for a reply this way: after an ask it ends its turn and Orca wakes it with the answer, and after
-  worker_done it stops and does not keep calling `check`.
+- Coordinators only: `hous worker wait --seats <path>`, as the one stall timer (SKILL.md, Coordinator loop).
+  Nobody waits for mail with a command: coordinators and seats end their turn and Orca wakes them. After
+  worker_done a seat stops and does not call `check`.
 
 `hous help <command>` has the detail; for `hous worker`, `hous pr` and `hous catalog` it is a summary, and
 the flags are in `~/household/housetools/docs/commands.md`:
-- Waiting (coordinators; a seat does not wait this way): `hous worker check` (your mail, nothing trimmed;
-  exit 0 message, 3 none or timeout, 1 error, 74 reader stalled or closed early; without `--peek` it takes
+- Mail and seat state (coordinators): `hous worker check` (only when a wake names a `check` command, never
+  with `--wait`; your mail, nothing trimmed;
+  exit 0 message, 3 none or timeout, 1 error, 2 bad call, 75 another check is running and nothing was
+  taken, 74 reader stalled or closed early; without `--peek` it takes
   the mail, so read it directly, never through `head`), `hous worker wait --seats <path>` (seat state, never
   mail).
 - Waiting for CI (seats and coordinators): `hous pr wait` (bound to the pushed head: `--head <sha>` or the

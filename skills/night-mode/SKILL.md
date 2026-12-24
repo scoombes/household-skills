@@ -13,7 +13,7 @@ Only Sean turns night mode on; the time never does. If his intent is unclear, it
 
 ## Who decides
 
-SCs make technical calls inside their story and keep the decisions current in status.md. The EC takes human gates and cross-story decisions that would have gone to Sean, except the waits below. With no EC, the SC acts as top coordinator, keeps epic-log.md as well as status.md, and sends the report. Log options, choice and why as each decision is made. Keep PR heads, merge commits, cycle and round counts current. If coding and other permitted work run out, stop that work and leave the report ready; keep the full-stop notification waiter armed when required below.
+SCs make technical calls inside their story and keep the decisions current in status.md. The EC takes human gates and cross-story decisions that would have gone to Sean, except the waits below. With no EC, the SC acts as top coordinator, keeps epic-log.md as well as status.md, and sends the report. Log options, choice and why as each decision is made. Keep PR heads, merge commits, cycle and round counts current. If coding and other permitted work run out, stop that work and leave the report ready; keep the full-stop notification timer running when required below.
 
 ## Human gates
 
@@ -49,7 +49,7 @@ Code Owner approval and machine recovery still wait for Sean. Only the affected 
 
 The top coordinator classifies from the finding's evidence; an SC under an EC sends it up at once and holds as CRITICAL halt says. A broken core flow on main with no data or security harm is contained: only work depending on it or merging into that repo stops. A secret, a security hole, possible data loss or corruption, or anything uncertain is a full stop. Containment is never a downgrade; only Sean may downgrade CRITICAL. Follow [CRITICAL halt](../orca-pipeline/reference/panel-coordinator.md#critical-halt): stop at safe points and launch one fresh read-only Claude investigator in either branch. It reports cause, impact and fix options and does not fix.
 
-Only the top coordinator sends the immediate push through `PushNotification`. If the push is unavailable, failed or not sent, tell Sean directly that push delivery is unavailable, log the failure, and keep the halt; never claim a push was sent. Re-notify at each `check --wait` timeout; during a full stop keep a timed waiter armed, even with no seat running, until Sean responds. Use the direct channel at those checkpoints if push remains unavailable. A contained finding gets one notification and an entry in the report; the affected work waits for Sean's direction in the morning, while unrelated work may continue under the scheduling exception in `coordinating-epics`. Send the investigation to Sean in either case.
+Only the top coordinator sends the immediate push through `PushNotification`. If the push is unavailable, failed or not sent, tell Sean directly that push delivery is unavailable, log the failure, and keep the halt; never claim a push was sent. During a full stop, keep the notification timer in CRITICAL halt running until Sean responds. Use the direct channel at those checkpoints if push remains unavailable. A contained finding gets one notification and an entry in the report; the affected work waits for Sean's direction in the morning, while unrelated work may continue under the scheduling exception in `coordinating-epics`. Send the investigation to Sean in either case.
 
 ## Wake-up report
 

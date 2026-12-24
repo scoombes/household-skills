@@ -54,7 +54,7 @@ it never hands back partial work as done.
 |---|---|
 | EC | `epic-log.md`: story order, each story's state, SC/PC run IDs, the current `night-mode` on/off state, decisions with Sean's exact words, and, separately, overnight options, choice and why. A verdict-first status to Sean at each story transition. At epic end: the SC-handed evidence paths and open retention dates in the final report; the follow-up list (`follow-ups.md`) presented to Sean with recommended grouping, order and importance (non-critical items: suggest HOUS-590), for him to decide (nothing filed unasked except the `night-mode` HOUS-590 exception); the end-of-epic verification run; the final-sitting list and, under `night-mode`, the wake-up report; a final report; its final cleanup sweep. |
 | PC | The final `plan.md`: TDD-ordered tasks, acceptance criteria, the risk-to-layer table and the separate counts (lower-layer changed rules, UI/live scenarios) with the new-test estimate (test-standard.md item 1, repo-testing.md), Sean's answers recorded, or explicitly marked EC answers during night mode; link to the reviewer's approval. Never open questions or assumptions in place of answers. |
-| SC | Merged PR(s) with merge commits. `status.md`, kept current during the story (resume point, PR heads and merge commits, cycles and rounds, technical decisions as they happen, staging/phone rows), and at the end: what shipped, panel rounds, every downgrade/fix rejection with its reason, the end-of-epic verification list. Under `night-mode`, a lone SC also keeps `epic-log.md` for the `night-mode` state and top-level decisions. Its evidence hand-back: safe evidence paths, unresolved release rows and minimum-retention dates, from `status.md`, to the EC, or to Sean for a lone story. A follow-up list for the EC, or Sean for a standalone story (not filed, except a lone SC using the `night-mode` HOUS-590 exception): review items are collected only after both panel reviewers APPROVE, after including all retained items in any required fix round. Its final cleanup sweep: ledger empty except named PR worktrees. A parked PR is incomplete: an SC with a coordinator reports `--outcome failed` with its blockers, resume point and retained PR worktree; a lone SC puts those details in its report to Sean. Never report it as merged. The EC may advance only independent stories whose dependencies are merged. |
+| SC | Merged PR(s) with merge commits. `status.md`, kept current during the story (resume point, PR heads and merge commits, cycles and rounds, technical decisions as they happen, staging/phone rows), and at the end: what shipped, panel rounds, every downgrade/fix rejection with its reason, the end-of-epic verification list. Under `night-mode`, a lone SC also keeps `epic-log.md` for the `night-mode` state and top-level decisions. Its evidence hand-back: safe evidence paths, unresolved release rows and minimum-retention dates, from `status.md`, to the EC, or to Sean for a lone story. A follow-up list for the EC, or Sean for a standalone story (not filed, except a lone SC using the `night-mode` HOUS-590 exception): review items are collected only after both panel reviewers APPROVE, after including all retained items in any required fix round. Its final cleanup sweep: ledger empty except named PR worktrees and recorded preserves. A parked PR is incomplete: an SC with a coordinator reports `--outcome failed` with its blockers, resume point and retained PR worktree; a lone SC puts those details in its report to Sean. Never report it as merged. The EC may advance only independent stories whose dependencies are merged. |
 | Investigator | `investigation.md`: root cause (file:line), mechanism, constraints any fix must respect, repro evidence. |
 | Plan author | `plan.md` as above, revised until the reviewer approves. |
 | Plan reviewer | One verdict per round: APPROVE or CHANGES_NEEDED, findings in the panel finding format. Checks design and fidelity: each risk's layer, real caller, UI/live justification and counts. |
@@ -86,12 +86,19 @@ The supervisor acts: the EC for its SCs and PCs, the SC for its PCs, Sean for th
    repo change it made is unreviewed: a seat redoes it or it goes through the normal panel. Never
    merge it as is.
 2. **Second slip:** replace it.
-   1. Tell it to stop and write `handover.md` in its work dir: story state; what it did itself
-      (commits, files, PR changes); open seats with dispatch IDs; its ledger; decisions made and
-      pending; next step.
+   1. Have the predecessor finish its current coordination action, cancel its timers, and write `handover.md` in
+      its work dir: story state; what it did itself (commits, files, PR changes); its sub-run ID; processed
+      message IDs; open seats with dispatch IDs; its ledger; decisions made and pending; action receipts; next
+      step. Then it ends its turn and stays retired, including on any later wake. Confirm it is idle.
    2. Check the handover against reality (git log, the PR, `hous worker status`, the ledger). Fill
       gaps by reading, not by asking it to keep working.
-   3. Release it and close its terminal. Its seats keep running; the new coordinator adopts them.
-   4. Launch a fresh coordinator with the handover, the original brief, and this line: "Your
-      predecessor was replaced for doing seat work; treat everything it did itself as unreviewed."
+   3. Launch a fresh Claude coordinator as a sibling, in your own Run on a separate replacement Task, with the
+      handover, the original brief, and this line: "Your predecessor was replaced for doing seat work; treat
+      everything it did itself as unreviewed." It runs `orca orchestration run-use --id <predecessor sub-run>`
+      before creating any Run or advancing work, then reconciles that Run's full inbox against the handed-over
+      message IDs, and all worker and seat records.
+   4. Record the predecessor as retired and handle any later stop notice or report from it as retirement only.
+      Never `worker-stop` it while its seats run: that stops them too, even ones started with `--keep-open`. Close
+      it after every helper Dispatch under it has settled and its cleanup is accounted for (SKILL.md, Cleanup),
+      documented preserves included; follow the stop and release receipts before marking it complete.
    5. Tell Sean who was replaced, why, and where the handover is.
