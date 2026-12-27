@@ -42,6 +42,7 @@ The EC launches a dedicated final-sitting SC; that SC delegates run-sheet prepar
 execution to seats and puts every sitting question to Sean itself (coordinating-epics, Final sitting).
 This is not a new EC seat-launch permission. A lone SC uses its own seats. The drift and replacement rules below still apply; overnight replacements
 and handovers are reported at wake-up, not silently waived.
+Run-sheet preparation for a sitting that touches the database includes its [rehearsal on a practice database](../../operating-household-aws/reference/approval-mode.md#rehearsal-before-downtime).
 
 ## Outputs
 Every role ends with `worker_done` (seats, PC, SC) or a report to Sean (EC): a 3-sentence summary

@@ -160,7 +160,8 @@ before it is called ready. After the code stories merge, the EC coordinates one 
 keyboard through a dedicated SC. That SC launches seats to consolidate the run sheet, obtain its normal
 cross-vendor review and execute the approved work. The EC never writes the run sheet or runs commands
 itself. A lone-story SC coordinates its own final sitting through seats. Before Sean is asked to book a
-sitting, its SC has seats complete the AWS skill's [Checks before booking](../operating-household-aws/reference/approval-mode.md#checks-before-booking).
+sitting, its SC has seats complete the AWS skill's [Checks before booking](../operating-household-aws/reference/approval-mode.md#checks-before-booking),
+which for a database sitting include a full [rehearsal](../operating-household-aws/reference/approval-mode.md#rehearsal-before-downtime) on a practice database.
 
 ios-e2e journeys are a separate, on-demand lane, not a sitting row: `hous e2e run <suite>` runs only where a PR's
 proof table or the epic's end-of-epic verification list names it, runs on this Mac against a run-scoped local
