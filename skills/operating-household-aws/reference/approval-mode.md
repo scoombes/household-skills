@@ -84,7 +84,7 @@ Every sitting (AWS, phone or purchase) meets this before its sheet is called rea
 Before asking Sean to book a sitting:
 1. Check every test account and fixture live for the exact state each step needs, not only that it signs in.
 2. Rehearse the steps on the same app code he will use, with accounts in the same state.
-3. A sitting that touches the database has passed its [rehearsal](#rehearsal-before-downtime). Any step or state that cannot be rehearsed that way is a gap: name it in the run sheet with the reason.
+3. A sitting that touches the database has passed its [rehearsal](#rehearsal-before-downtime). Name each gap in the run sheet with the reason.
 4. Have a reviewer compare those results with each Sean step.
 
 After a failed sitting, ask for no new date until the planning workflow has been analysed and the analysis shown to Sean.
@@ -93,9 +93,9 @@ Any check that needs neither Sean nor the phone is run before booking, never at 
 
 ### Rehearsal before downtime
 Before Sean is asked for a date, every sitting that touches the database passes one complete rehearsal, in its own order and on its final commits and commands, on a local practice database filled with the sample data (`hous help db practice`):
-1. `hous db practice up <name> --step <NNNN> --data <household-api commit>`. The step is the one live now, never the new one. The commit is the newest household-api main when the rehearsal starts; it is the source of the sample, not one of the two check pins below.
+1. `hous db practice up <name> --step <NNNN> --data <household-api commit> --repo <household-api checkout>`. The step is the one live now, never the new one. The commit is the newest household-api main when the rehearsal starts; it is the source of the sample, not one of the two check pins below.
 2. The integrity check (the `verify:dsql` and `verify-init` lines `up` prints), from the commit the sitting pins for before the change. Here and in step 4, that checkout's last schema step must be the one the database is at, and `verify-init` also takes a matching manifest.
-3. The change, in the sheet's order. For each numbered schema step: `hous db practice step`, first with `--rehearse`, then with `--rehearsal <file>`. It runs the sitting's own step code, not the `hous aws` card around it. The catalogue seed, owner backfill, allowlist, role mapping and entitlements keep their place in the order, but none has a command for a practice database today: each is a gap ([Checks before booking](#checks-before-booking)).
+3. The change, in the sheet's order. For each numbered step: `hous db practice step`, first with `--rehearse`, then with `--rehearsal <file>`. It runs the sitting's step code, not its `hous aws` card. Whatever it cannot run, or refuses for lack of a local route, is a gap, and so is every later state that depends on it; a step that runs and fails is a failure. Gaps today: 0005 to 0008 (they need a baseline it does not take), catalogue seed, owner backfill, allowlist, role mapping, entitlements.
 4. The integrity check again, from the commit the sitting pins for after the change; then `hous db practice down <name>`.
 
 - **Any failure:** fix it, run `down` and start again from step 1. A pinned commit or command changed after the pass: the same.
