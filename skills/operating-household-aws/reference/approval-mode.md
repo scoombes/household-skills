@@ -84,12 +84,29 @@ Every sitting (AWS, phone or purchase) meets this before its sheet is called rea
 Before asking Sean to book a sitting:
 1. Check every test account and fixture live for the exact state each step needs, not only that it signs in.
 2. Rehearse the steps on the same app code he will use, with accounts in the same state.
-3. Have a reviewer compare those results with each Sean step.
+3. A sitting that touches the database: one complete passing rehearsal on a practice database, on the final commits and commands ([Rehearsal before downtime](#rehearsal-before-downtime)). Any step that cannot be rehearsed that way is named in the run sheet with the reason.
+4. Have a reviewer compare those results with each Sean step.
+
+After a failed sitting, ask for no new date until the planning workflow has been analysed and the analysis shown to Sean.
 
 Any check that needs neither Sean nor the phone is run before booking, never at the opening. AWS reads need Sean's sign-in and OK (SKILL.md rules 1 and 2), so a check that depends on one uses a session with Sean that is already planned, under that session's own read OK; otherwise it runs at the opening under the sitting OK. A re-read at the opening for drift is still fine. Before booking, name to Sean every check left to the opening because it needs an AWS read, and anything only the real phone can prove.
 
 ### Rehearsal before downtime
-Before downtime, dry-run every data tool without writes on an authorized read-only copy of the real export shape. Without one, use an opening read under the sitting OK; the post-drain export remains authoritative. Record shape counts and verdicts, never rows. Rehearse each device row's exact screens and entry route at pinned versions. Device-only gaps stay PENDING until authorized guarded preparation passes, before the dependent action. A row whose route is still unproven at the pinned versions comes after every row it could block, or is marked a non-blocking branch whose failure does not end the rows after it (HOUS-662 sitting attempt 2: the unproven reinstall Restore tap came before renewal and cancel, and its failure lost both).
+Every sitting that touches the database is rehearsed from start to finish, before Sean is asked for a date, on a local practice database filled with the sample data (`hous help db practice`), with the sitting's own commands, commits and order:
+1. `hous db practice up <name> --step <NNNN>` at the schema step that is live now, never the new one.
+2. The integrity check (the lines `up` prints), from the commit the sitting pins for before the change.
+3. The change: `hous db practice step` for each step in the sheet's order, first with `--rehearse`, then with `--rehearsal <file>` (a continuation: `--prior <file>`). It runs the sitting's own step code, not the `hous aws` card around it.
+4. The integrity check again, from the commit the sitting pins for after the change; then `hous db practice down <name>`.
+
+- **Any failure:** fix it, run `down` and rehearse again from step 1. A commit or command changed after the pass needs a new complete pass.
+- **Record in the run sheet:** the commands, the commits, PASS or FAIL, what `up` said was left out, and what the rehearsal does not show.
+- **A pass is needed, not enough.** It does not show the one-hour connection limit, the memory limit per statement, jobs that take time, sign-in and grants, or staging's real contents.
+- **Sample data:** a schema change updates it in the same PR (household-api `AGENTS.md`).
+- **Limits:** the rehearsal writes only to the practice database, so it is not the writer run that [Executable routes and evidence](#executable-routes-and-evidence) forbids in prep, and it allows nothing on AWS. A continuation card that needs no practice entry still needs this rehearsal.
+
+Everything that can refuse runs before the writers stop. What [Writer stop and restart](#writer-stop-and-restart) places after the stop stays there; its database part has by then passed in the rehearsal, and its read-only database checks have also run live at the opening, under the sitting OK.
+
+For staging's real contents, also dry-run every data tool without writes on an authorized read-only copy of the real export shape. Without one, use an opening read under the sitting OK; the post-drain export remains authoritative. Record shape counts and verdicts, never rows. Rehearse each device row's exact screens and entry route at pinned versions. Device-only gaps stay PENDING until authorized guarded preparation passes, before the dependent action. A row whose route is still unproven at the pinned versions comes after every row it could block, or is marked a non-blocking branch whose failure does not end the rows after it (HOUS-662 sitting attempt 2: the unproven reinstall Restore tap came before renewal and cancel, and its failure lost both).
 
 ### Executable routes and evidence
 During planning, tool rows reference distinct route records (run-sheet template §5). Before declaring the sheet ready, its reviewer checks offline that the installed tool exists, accepts the complete invocation (argv with wrappers, cwd, actor/authority) and inputs, and emits the fields the check consumes in that runtime. Use documented checks, source and existing proof; never run a writer in prep. No placeholders. Missing routes stay PENDING with an owner and block their rows. Picker choices obey trap 47 ([traps.md](traps.md)).

@@ -161,6 +161,7 @@ keyboard through a dedicated SC. That SC launches seats to consolidate the run s
 cross-vendor review and execute the approved work. The EC never writes the run sheet or runs commands
 itself. A lone-story SC coordinates its own final sitting through seats. Before Sean is asked to book a
 sitting, its SC has seats complete the AWS skill's [Checks before booking](../operating-household-aws/reference/approval-mode.md#checks-before-booking).
+A sitting that touches the database is first rehearsed in full on a practice database ([Rehearsal before downtime](../operating-household-aws/reference/approval-mode.md#rehearsal-before-downtime)).
 
 ios-e2e journeys are a separate, on-demand lane, not a sitting row: `hous e2e run <suite>` runs only where a PR's
 proof table or the epic's end-of-epic verification list names it, runs on this Mac against a run-scoped local
