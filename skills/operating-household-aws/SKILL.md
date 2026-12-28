@@ -164,7 +164,7 @@ Apart from that, never run a write any other way in either mode. If the hook den
     in EDT. A card or combined sitting summary goes to him complete and verified, through every `hous aws show` page or his pager
     ([approval-mode.md](reference/approval-mode.md#showing-the-approval-document)), with every child shown up front.
     - **Keep his time short.** Sean, about 5 hours into the Nov 6 sitting: "how much of this is left I really disklike sittings", then
-      "we are done lets clean up". Batch every request into one sitting, cut every row that can be automated (app and browser flows run
+      "we are done lets clean up". Batch every request into one sitting, except the short tries before booking; cut every row that can be automated (app and browser flows run
       headless, trap 40), and tell him up front how many minutes he is needed, per block and in total. Order the blocks so a stop loses the
       least: the rows he cares least about (VoiceOver passes, extra cards) go last, and the run sheet marks a stop point after each block,
       saying what stays proven if he stops there.

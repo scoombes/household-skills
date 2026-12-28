@@ -82,7 +82,7 @@ Every sitting (AWS, phone or purchase) meets this before its sheet is called rea
 
 ### Checks before booking
 Book nothing on "not proven yet", unless only the sitting itself can show it and Sean is told first.
-1. **Try the riskiest part for real, then write the plan.** List what the sitting relies on: "seen working on the real thing, on <date>" or "never" (a stand-in or a [rehearsal](#rehearsal-before-downtime) gap is "never"). No sheet or review for a part whose tool has not worked once.
+1. **Try the riskiest part for real, then write the plan.** List every tool, account and setting the sitting relies on, with the live state of the exact test account: "seen working on the real thing, on <date>" or "never" (a stand-in or a [rehearsal](#rehearsal-before-downtime) gap is "never"). No sheet or review for a part whose tool has not worked once.
 2. **An agent does each of Sean's steps first**, except OKs and sign-ins: same app version, same kind of account and history (a twin for a one-time step). Otherwise the step is not in the sheet.
 3. **One review, after the tries**, of results and measured times against each step. One correction, one check of it, then stop. A part that fails twice is simplified or dropped.
 4. **Ask Sean early for a five-minute try** of what only Sean's phone, sign-in or yes can prove, AWS reads included. Name the simpler way; do not wait to batch it. All OK, sign-in, card and rehearsal rules apply.
