@@ -78,42 +78,40 @@ exit 2, and prints the launch form).
 - Internal operation bounds still apply; the foreground tool timeout is only an observation bound.
 
 ## Sitting readiness
-Every sitting (AWS, phone or purchase) meets this before its sheet is called ready. Read it when planning, when reviewing the sheet, and before downtime or a phone row.
+Every sitting (AWS, phone or purchase) meets this before its sheet is called ready. Read it when planning, reviewing the sheet, and before downtime or a phone row.
 
 ### Checks before booking
-Before asking Sean to book a sitting:
-1. Check every test account and fixture live for the exact state each step needs, not only that it signs in.
-2. Rehearse the steps on the same app code he will use, with accounts in the same state.
-3. A sitting that touches the database has passed its [rehearsal](#rehearsal-before-downtime). Name each gap in the run sheet with the reason.
-4. Have a reviewer compare those results with each Sean step.
+Book nothing on "not proven yet", unless only the sitting itself can show it and Sean is told first.
+1. **Try the riskiest part for real, then write the plan.** List every tool, account and setting the sitting relies on: "seen working on the real thing, on <date>" or "never" (a stand-in or a [rehearsal](#rehearsal-before-downtime) gap is "never"). Sean's exact accounts and fixtures are checked live, the state seen is written in the list, and it is the state each step needs. No sheet or review for a part whose tool has not worked once.
+2. **An agent does each of Sean's steps first**: same app version, screen and entry route, same kind of account and history (a twin for a one-time step). Otherwise the step is cut. Exceptions: OKs, sign-ins, actions reserved to Sean ([trap 42](traps.md)) and the sitting-only proof allowed above.
+3. **One review, after the tries**, of results and measured times against each step. One correction, one check of it, then stop. A part that fails twice is simplified or dropped.
+4. **Ask Sean early for a five-minute try** of what only Sean's phone, sign-in or yes can prove, AWS reads included. Name the simpler way; do not wait to batch it. All OK, sign-in, card and rehearsal rules apply.
 
 After a failed sitting, ask for no new date until the planning workflow has been analysed and the analysis shown to Sean.
 
-Any check that needs neither Sean nor the phone is run before booking, never at the opening. AWS reads need Sean's sign-in and OK (SKILL.md rules 1 and 2), so a check that depends on one uses a session with Sean that is already planned, under that session's own read OK; otherwise it runs at the opening under the sitting OK. A re-read at the opening for drift is still fine. Before booking, name to Sean every check left to the opening because it needs an AWS read, and anything only the real phone can prove.
-
 ### Rehearsal before downtime
-Before Sean is asked for a date, every sitting that touches the database passes one complete rehearsal, in its own order and on its final commits and commands, on a local practice database filled with the sample data (`hous help db practice`):
-1. `hous db practice up <name> --step <NNNN> --data <household-api commit> --repo <household-api checkout>`. The step is the one live now, never the new one. The commit is the newest household-api main when the rehearsal starts; it is the source of the sample, not one of the two check pins below.
-2. The integrity check (the `verify:dsql` and `verify-init` lines `up` prints), from the commit the sitting pins for before the change. Here and in step 4, that checkout's last schema step must be the one the database is at, and `verify-init` also takes a matching manifest.
-3. The change, in the sheet's order. For each numbered step: `hous db practice step`, first with `--rehearse`, then with `--rehearsal <file>`. It runs the sitting's step code, not its `hous aws` card. Whatever it cannot run, or refuses for lack of a local route, is a gap, and so is every later state that depends on it; a step that runs and fails is a failure. Gaps today: 0005 to 0008 (they need a baseline it does not take), catalogue seed, owner backfill, allowlist, role mapping, entitlements.
+Every sitting that touches the database passes one complete rehearsal before booking, in its own order and on its final commits and commands, on a local practice database with the sample data (`hous help db practice`):
+1. `hous db practice up <name> --step <NNNN> --data <household-api commit> --repo <household-api checkout>`. The step is the one live now, never the new one. The commit is the newest household-api main at rehearsal start: the sample's source, not one of the two check pins below.
+2. The integrity check (the `verify:dsql` and `verify-init` lines `up` prints), from the commit the sitting pins for before the change. Here and in step 4, that checkout's last schema step must be the database's, and `verify-init` also takes a matching manifest.
+3. The change, in the sheet's order. For each numbered step: `hous db practice step`, first `--rehearse`, then `--rehearsal <file>`. It runs the sitting's step code, not its `hous aws` card. Whatever it cannot run, or refuses for lack of a local route, is a gap, as is every later dependent state; a step that runs and fails is a failure. Gaps today: 0005 to 0008 (needing a baseline it does not take), catalogue seed, owner backfill, allowlist, role mapping, entitlements.
 4. The integrity check again, from the commit the sitting pins for after the change; then `hous db practice down <name>`.
 
-- **Any failure:** fix it, run `down` and start again from step 1. A pinned commit or command changed after the pass: the same.
+- **Any failure, or a pinned commit or command changed after the pass:** fix it, run `down` and restart from step 1.
 - **Continuation:** `--prior` takes only a live result from the same practice database. What a stopped live run left on staging cannot be reproduced locally: name it as a gap.
-- **Record in the run sheet:** the commands, the commits (`--data` too), PASS or FAIL, what `up` said was left out, the gaps and the limits.
-- **Limits:** the one-hour connection limit, the memory limit per statement, jobs that take time, sign-in and grants, and staging's real contents are not shown. A pass is needed, not enough.
+- **Record in the run sheet:** commands, commits (`--data` too), PASS or FAIL, what `up` said was left out, gaps and limits.
+- **Limits:** the one-hour connection limit, per-statement memory limit, long jobs, sign-in, grants and staging's real contents are not shown. A pass is needed, not enough.
 - **Sample data:** a schema change updates it in the same PR (household-api `AGENTS.md`).
-- **Not a writer run:** it writes only to the practice database, so [Executable routes and evidence](#executable-routes-and-evidence) does not forbid it in prep, and it allows nothing on AWS.
+- **Not a writer run:** it writes only to the practice database, so [Executable routes and evidence](#executable-routes-and-evidence) allows it in prep; it allows nothing on AWS.
 
-Everything that can refuse runs before the writers stop. What [Writer stop and restart](#writer-stop-and-restart) places after the stop stays there; its database part has by then passed in the rehearsal, gaps aside, and its read-only database checks have also run live at the opening, under the sitting OK.
+Everything that can refuse runs before the writers stop. What [Writer stop and restart](#writer-stop-and-restart) places after the stop stays there; its database part has by then passed the rehearsal, gaps aside, and its read-only database checks have run live at the opening, under the sitting OK.
 
-For staging's real contents, also dry-run every data tool without writes on an authorized read-only copy of the real export shape. Without one, use an opening read under the sitting OK; the post-drain export remains authoritative. Record shape counts and verdicts, never rows. Rehearse each device row's exact screens and entry route at pinned versions. Device-only gaps stay PENDING until authorized guarded preparation passes, before the dependent action. A row whose route is still unproven at the pinned versions comes after every row it could block, or is marked a non-blocking branch whose failure does not end the rows after it (HOUS-662 sitting attempt 2: the unproven reinstall Restore tap came before renewal and cancel, and its failure lost both).
+For staging's real contents, also dry-run every data tool without writes on an authorized read-only copy of the real export shape. Without one, ask Sean for an early read; the post-drain export remains authoritative. Record shape counts and verdicts, never rows. A row that only the sitting can prove comes after every row it could block, or is marked a non-blocking branch whose failure does not end later rows (HOUS-662 sitting attempt 2: the unproven reinstall Restore tap came before renewal and cancel, and lost both).
 
 ### Executable routes and evidence
-During planning, tool rows reference distinct route records (run-sheet template §5). Before declaring the sheet ready, its reviewer checks offline that the installed tool exists, accepts the complete invocation (argv with wrappers, cwd, actor/authority) and inputs, and emits the fields the check consumes in that runtime. Use documented checks, source and existing proof; never run a writer in prep. No placeholders. Missing routes stay PENDING with an owner and block their rows. Picker choices obey trap 47 ([traps.md](traps.md)).
+During planning, tool rows reference distinct route records (run-sheet template §5). The sheet's one review also checks offline that the installed tool exists, accepts the complete invocation (argv with wrappers, cwd, actor/authority) and inputs, and emits the fields the check consumes in that runtime. Use documented checks, source and existing proof; nothing that writes runs in prep, except to the local practice database and a try before booking with Sean's own sign-in, OK and approval card for exactly that write. Production and direct staging database writes are never tries: they stay with the sitting and rehearsal. Synthetic app and API steps follow SKILL.md rule 10. No placeholders. A row without a route is cut or holds the booking. Picker choices obey trap 47 ([traps.md](traps.md)).
 
 ### Stops and hand-back
-At a stop, the SC offers the needed off-card first; the executor starts approved phone hand-back steps that need no Sean taps while diagnosis proceeds. When a hand-back step fails and the stop check passes, the executor restarts the driver and runs the remaining hand-back steps once more (app launch before app sign-out, then the tester sign-out) before any step goes to Sean; Sean gets only a step no driver can do (his own password), with that reason named (HOUS-662 sitting attempt 2). Recovery still needs fresh state/cards/OKs; close created summaries, unapplied cards/change sets and unspent OKs through supported routes, recording cleanup done or PENDING.
+At a stop, the SC offers the needed off-card first; the executor starts approved phone hand-back steps needing no Sean taps during diagnosis. When a hand-back step fails and the stop check passes, the executor restarts the driver and reruns the remaining steps once (app launch before app sign-out, then tester sign-out) before Sean gets any step, and then only one no driver can do (his own password), naming that reason (HOUS-662 sitting attempt 2). Recovery still needs fresh state/cards/OKs; close created summaries, unapplied cards/change sets and unspent OKs through supported routes, recording cleanup done or PENDING.
 
 ## Schema and data-change sittings
 The `seed-catalogue` plan has the same closed shape as a schema plan (a practice entry, then its live entry with `rehearsalStep`); housetools' `tools/aws/README.md` has its example.
@@ -160,7 +158,7 @@ Readiness guards for the stop:
 - Before writer stop, finish readiness checks and plan eligible change sets under the sitting OK: first for each stack, with no earlier card updating that stack and not needing the stopped state. Later same-stack plans wait for predecessor apply; their rows stay PENDING.
 - Each chain cites dependents-test evidence; until `test/expected-changes-dependents.test.ts` covers Conditional replacements, its passing eligible pre-stop real plan gates function changes. Plan deferred same-stack changes immediately after predecessor read-back, before data writes where possible; refusal takes the pre-data recovery branch or, after writes, stays stopped.
 - Quiet requires config read-back plus observation: staged drain runs 125 seconds from the later of paused-config read-back and newest observed invocation/pass. Later ticks reset it within the author's reviewed transition-table bound; allow for log-ingestion delay and re-read before data. Failed reads or incomplete observation never prove quiet.
-- The reviewer traces delayed tick/ingestion, partial start/stop, failed read, rejected approval, pre-write refusal and unknown-write branches against tool help/source/tests. Untraceable branches stay PENDING with owners: those before the first data write block the stop card; Sean hears of others before the sitting OK. No new rehearsal harness.
+- The reviewer traces delayed tick/ingestion, partial start/stop, failed read, rejected approval, pre-write refusal and unknown-write branches against tool help/source/tests. Every branch that can be traced is traced before booking. One that only the sitting can show stays PENDING with an owner, and Sean hears of it before being asked for a date; those before the first data write still block the stop card. No new rehearsal harness.
 
 ## Database viewer reads
 `hous aws database-viewer` is the third named read exception (SKILL.md Terms, Read) and the only agent route for the staging
@@ -271,7 +269,7 @@ including parsing, pairing, input/output checks, dry runs and continuity checks;
 ## Sitting checklist
 ```
 Sitting progress:
-- [ ] 1. Prepare offline
+- [ ] 1. Prepare offline (except reads and tries Sean approved before booking)
 - [ ] 2. Sean signs in and gives the sitting OK
 - [ ] 3. Build every child card of the env before asking for the write OK (a schema or data change: the stop card's own OK comes first, see "Exact sitting summaries")
 - [ ] 4. Show the complete verified sitting summary (every hous aws show page, or Sean's pager), get one write OK, hous aws ok
@@ -280,7 +278,7 @@ Sitting progress:
 - [ ] 7. Lessons entry
 ```
 The SC that owns the sitting puts every picker below to Sean itself, in its own tab, and no one else shows or relays one; its seats ask the SC (SKILL.md rule 11).
-1. **Prepare (no AWS).** PRs merged; `hous ci` green; `hous lambda check` for Lambda code; the `build-templates` run for the commit has finished
+1. **Prepare (no AWS, except a read or a try before booking that Sean has approved in the normal way; a try that writes only as [Executable routes and evidence](#executable-routes-and-evidence) allows).** PRs merged; `hous ci` green; `hous lambda check` for Lambda code; the `build-templates` run for the commit has finished
    (its artifact is `cdk-out-<sha>`); every changed stack has its `expected-changes/<env>/<Stack>.json` from the merged PR; the run sheet meets [Sitting readiness](#sitting-readiness) and is reviewed.
    When the sitting's proof uses synthetic accounts, each of them signs in on staging now (one HTTPS sign-in per account, synthetic data, no OK needed), as part of the [Checks before booking](#checks-before-booking),
    and again after any database schema or data change, restore or marker change; the accounts file existing proves nothing.
