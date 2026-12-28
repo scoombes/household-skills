@@ -79,7 +79,7 @@ still require Sean.
   in repo-testing.md).
 - A plan question only Sean can answer (the PC asks him before finalizing): Sean's answer by day; a marked
   EC answer under `night-mode`.
-AWS and phone work is queued for the Final sitting; it does not block independent code/infra PRs whose
+AWS and phone work is queued for the Final sitting (except the short tries before booking); it does not block independent code/infra PRs whose
 acceptance and merge gates are met.
 Watch host load (`uptime`). If it thrashes, pause new launches and tell Sean.
 
