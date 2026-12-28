@@ -81,18 +81,16 @@ exit 2, and prints the launch form).
 Every sitting (AWS, phone or purchase) meets this before its sheet is called ready. Read it when planning, when reviewing the sheet, and before downtime or a phone row.
 
 ### Checks before booking
-Before asking Sean to book a sitting:
-1. Check every test account and fixture live for the exact state each step needs, not only that it signs in.
-2. Rehearse the steps on the same app code he will use, with accounts in the same state.
-3. A sitting that touches the database has passed its [rehearsal](#rehearsal-before-downtime). Name each gap in the run sheet with the reason.
-4. Have a reviewer compare those results with each Sean step.
+Book nothing on "not proven yet", unless only the sitting itself can show it and Sean is told first.
+1. **Try the riskiest part for real, then write the plan.** List what the sitting relies on: "seen working on the real thing, on <date>" or "never" (a stand-in or a [rehearsal](#rehearsal-before-downtime) gap is "never"). No sheet or review for a part whose tool has not worked once.
+2. **An agent does each of Sean's steps first**, except OKs and sign-ins: same app version, same kind of account and history (a twin for a one-time step). Otherwise the step is not in the sheet.
+3. **One review, after the tries**, of results and measured times against each step. One correction, one check of it, then stop. A part that fails twice is simplified or dropped.
+4. **Ask Sean early for a five-minute try** of what only Sean's phone, sign-in or yes can prove, AWS reads included. Name the simpler way; do not wait to batch it. All OK, sign-in, card and rehearsal rules apply.
 
 After a failed sitting, ask for no new date until the planning workflow has been analysed and the analysis shown to Sean.
 
-Any check that needs neither Sean nor the phone is run before booking, never at the opening. AWS reads need Sean's sign-in and OK (SKILL.md rules 1 and 2), so a check that depends on one uses a session with Sean that is already planned, under that session's own read OK; otherwise it runs at the opening under the sitting OK. A re-read at the opening for drift is still fine. Before booking, name to Sean every check left to the opening because it needs an AWS read, and anything only the real phone can prove.
-
 ### Rehearsal before downtime
-Before Sean is asked for a date, every sitting that touches the database passes one complete rehearsal, in its own order and on its final commits and commands, on a local practice database filled with the sample data (`hous help db practice`):
+Every sitting that touches the database passes one complete rehearsal before booking, in its own order and on its final commits and commands, on a local practice database filled with the sample data (`hous help db practice`):
 1. `hous db practice up <name> --step <NNNN> --data <household-api commit> --repo <household-api checkout>`. The step is the one live now, never the new one. The commit is the newest household-api main when the rehearsal starts; it is the source of the sample, not one of the two check pins below.
 2. The integrity check (the `verify:dsql` and `verify-init` lines `up` prints), from the commit the sitting pins for before the change. Here and in step 4, that checkout's last schema step must be the one the database is at, and `verify-init` also takes a matching manifest.
 3. The change, in the sheet's order. For each numbered step: `hous db practice step`, first with `--rehearse`, then with `--rehearsal <file>`. It runs the sitting's step code, not its `hous aws` card. Whatever it cannot run, or refuses for lack of a local route, is a gap, and so is every later state that depends on it; a step that runs and fails is a failure. Gaps today: 0005 to 0008 (they need a baseline it does not take), catalogue seed, owner backfill, allowlist, role mapping, entitlements.
@@ -107,10 +105,10 @@ Before Sean is asked for a date, every sitting that touches the database passes 
 
 Everything that can refuse runs before the writers stop. What [Writer stop and restart](#writer-stop-and-restart) places after the stop stays there; its database part has by then passed in the rehearsal, gaps aside, and its read-only database checks have also run live at the opening, under the sitting OK.
 
-For staging's real contents, also dry-run every data tool without writes on an authorized read-only copy of the real export shape. Without one, use an opening read under the sitting OK; the post-drain export remains authoritative. Record shape counts and verdicts, never rows. Rehearse each device row's exact screens and entry route at pinned versions. Device-only gaps stay PENDING until authorized guarded preparation passes, before the dependent action. A row whose route is still unproven at the pinned versions comes after every row it could block, or is marked a non-blocking branch whose failure does not end the rows after it (HOUS-662 sitting attempt 2: the unproven reinstall Restore tap came before renewal and cancel, and its failure lost both).
+For staging's real contents, also dry-run every data tool without writes on an authorized read-only copy of the real export shape. Without one, ask Sean for an early read; the post-drain export remains authoritative. Record shape counts and verdicts, never rows. A row that only the sitting can prove comes after every row it could block, or is marked a non-blocking branch whose failure does not end the rows after it (HOUS-662 sitting attempt 2: the unproven reinstall Restore tap came before renewal and cancel, and its failure lost both).
 
 ### Executable routes and evidence
-During planning, tool rows reference distinct route records (run-sheet template §5). Before declaring the sheet ready, its reviewer checks offline that the installed tool exists, accepts the complete invocation (argv with wrappers, cwd, actor/authority) and inputs, and emits the fields the check consumes in that runtime. Use documented checks, source and existing proof; never run a writer in prep. No placeholders. Missing routes stay PENDING with an owner and block their rows. Picker choices obey trap 47 ([traps.md](traps.md)).
+During planning, tool rows reference distinct route records (run-sheet template §5). Before the sheet is called ready, its one review also checks offline that the installed tool exists, accepts the complete invocation (argv with wrappers, cwd, actor/authority) and inputs, and emits the fields the check consumes in that runtime. Use documented checks, source and existing proof; never run a writer in prep. No placeholders. A row without a route is cut or holds the booking. Picker choices obey trap 47 ([traps.md](traps.md)).
 
 ### Stops and hand-back
 At a stop, the SC offers the needed off-card first; the executor starts approved phone hand-back steps that need no Sean taps while diagnosis proceeds. When a hand-back step fails and the stop check passes, the executor restarts the driver and runs the remaining hand-back steps once more (app launch before app sign-out, then the tester sign-out) before any step goes to Sean; Sean gets only a step no driver can do (his own password), with that reason named (HOUS-662 sitting attempt 2). Recovery still needs fresh state/cards/OKs; close created summaries, unapplied cards/change sets and unspent OKs through supported routes, recording cleanup done or PENDING.
