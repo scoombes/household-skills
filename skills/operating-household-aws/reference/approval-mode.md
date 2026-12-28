@@ -82,8 +82,8 @@ Every sitting (AWS, phone or purchase) meets this before its sheet is called rea
 
 ### Checks before booking
 Book nothing on "not proven yet", unless only the sitting itself can show it and Sean is told first.
-1. **Try the riskiest part for real, then write the plan.** List every tool, account and setting the sitting relies on, with the live state of the exact test account: "seen working on the real thing, on <date>" or "never" (a stand-in or a [rehearsal](#rehearsal-before-downtime) gap is "never"). No sheet or review for a part whose tool has not worked once.
-2. **An agent does each of Sean's steps first**, except OKs and sign-ins: same app version, same kind of account and history (a twin for a one-time step). Otherwise the step is not in the sheet.
+1. **Try the riskiest part for real, then write the plan.** List every tool, account and setting the sitting relies on: "seen working on the real thing, on <date>" or "never" (a stand-in or a [rehearsal](#rehearsal-before-downtime) gap is "never"). Sean's exact accounts and fixtures are checked live and already in the state each step needs. No sheet or review for a part whose tool has not worked once.
+2. **An agent does each of Sean's steps first**: same app version, screen and entry route, same kind of account and history (a twin for a one-time step). Otherwise the step is cut. Exceptions: OKs, sign-ins, actions reserved to Sean ([trap 42](traps.md)) and the sitting-only proof allowed above.
 3. **One review, after the tries**, of results and measured times against each step. One correction, one check of it, then stop. A part that fails twice is simplified or dropped.
 4. **Ask Sean early for a five-minute try** of what only Sean's phone, sign-in or yes can prove, AWS reads included. Name the simpler way; do not wait to batch it. All OK, sign-in, card and rehearsal rules apply.
 
@@ -158,7 +158,7 @@ Readiness guards for the stop:
 - Before writer stop, finish readiness checks and plan eligible change sets under the sitting OK: first for each stack, with no earlier card updating that stack and not needing the stopped state. Later same-stack plans wait for predecessor apply; their rows stay PENDING.
 - Each chain cites dependents-test evidence; until `test/expected-changes-dependents.test.ts` covers Conditional replacements, its passing eligible pre-stop real plan gates function changes. Plan deferred same-stack changes immediately after predecessor read-back, before data writes where possible; refusal takes the pre-data recovery branch or, after writes, stays stopped.
 - Quiet requires config read-back plus observation: staged drain runs 125 seconds from the later of paused-config read-back and newest observed invocation/pass. Later ticks reset it within the author's reviewed transition-table bound; allow for log-ingestion delay and re-read before data. Failed reads or incomplete observation never prove quiet.
-- The reviewer traces delayed tick/ingestion, partial start/stop, failed read, rejected approval, pre-write refusal and unknown-write branches against tool help/source/tests. Untraceable branches stay PENDING with owners: those before the first data write block the stop card; Sean hears of others before the sitting OK. No new rehearsal harness.
+- The reviewer traces delayed tick/ingestion, partial start/stop, failed read, rejected approval, pre-write refusal and unknown-write branches against tool help/source/tests. Every branch that can be traced is traced before booking. One that only the sitting can show stays PENDING with an owner, and Sean hears of it before being asked for a date; those before the first data write still block the stop card. No new rehearsal harness.
 
 ## Database viewer reads
 `hous aws database-viewer` is the third named read exception (SKILL.md Terms, Read) and the only agent route for the staging
